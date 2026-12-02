@@ -80,6 +80,10 @@ node scripts/site_test.mjs                    # browser test (headless Chrome)
 
 Hosting and deploys (Cloudflare Workers + Access): see `documentation/deployment.md`. Testing the page in a browser: `node scripts/site_test.mjs`, see `documentation/testing-the-site.md`. How the page works: `documentation/website.md`.
 
+## markserv/ (reading the docs in a browser)
+
+Styling patch for [markserv](https://github.com/markserv/markserv). Run `markserv .` from the project root to read `documentation/` and the other Markdown files as web pages. Install and setup: `scripts/markserv/README.md`.
+
 ## Not saved on purpose
 
 - The WebSearch/Tavily URL enrichment, the Tavily clean-ups and the 10-pair duplicate merge were done as one-off steps in the session and are not scripts. What was decided and why is in `NextSteps.md`.
