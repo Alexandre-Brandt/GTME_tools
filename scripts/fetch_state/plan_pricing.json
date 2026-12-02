@@ -1987,6 +1987,13 @@
 "kind": "pricing",
 "url": "https://www.zuora.com/wp-content/uploads/2026/02/Pricing-1-1.webp",
 "how": "link"
+},
+{
+"uuid": "9aa7334f-a894-479a-a8ab-c53b089e94e4",
+"tool": "Aurasell",
+"kind": "pricing",
+"url": "https://www.aurasell.ai/pricing",
+"how": "known"
 }
 ],
 "batches": [
@@ -2299,6 +2306,9 @@
 281,
 282,
 283
+],
+[
+284
 ]
 ]
 }
