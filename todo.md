@@ -15,8 +15,3 @@
 [ ] Use Apify LinkedIn URL to get Company City, Country (location)  
 
 ## Interface
-[ ] Generate HTML interface for database  
-[ ] Bar chart on count(rows) per Category  
-[ ] Bar chart on count(rows) per Country  
-[ ] Filter: Categories, G2 rating, City, Country  
-[ ] Allow user to add comments to entry "comments" column and "date reviewed" column.
