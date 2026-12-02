@@ -20,7 +20,7 @@ CSV = ROOT / 'output/combined_tools_enriched.csv'
 MD = ROOT / 'data/websites-markdown'
 REVIEW_COL = 'For manual review'
 
-# Rows that could not be resolved in the URL search (output/next_steps.md, step 1).
+# Rows that could not be resolved in the URL search (NextSteps.md, step 1).
 UNRESOLVED = {
     'Calltime': 'URL: only calltime.ai found (political fundraising software), probably the wrong tool',
     'Cost': 'URL: chat link is lcobuilder.com ("LCO - AI VP of Sales"), name "Cost" may be a transcription slip',

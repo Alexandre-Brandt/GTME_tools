@@ -33,6 +33,7 @@ python3 -I scripts/fetch_pages.py status
 ```
 
 - `plan` skips rows whose `Fetch check` is already filled, so a rerun only picks up new or unfetched rows.
+- **To add a single tool, don't rerun `plan` or `pricing_plan`:** batch numbers restart at 0, and `ingest` would overwrite the old `state_*.json` files. Append a new batch to the plan files instead (see `NextSteps.md`, step 4d).
 - Pages over 200,000 characters are cut, and the header says `truncated: true`.
 - Failed pages are recorded with the reason in `scripts/fetch_state/state_*.json`. `merge` is safe to repeat (it uses the date stored in each record).
 - Set `FETCH_DEPTH=advanced` when ingesting advanced-depth results so the file header is right.
@@ -49,7 +50,7 @@ python3 -I scripts/pricing_flags.py apply            # write the three columns t
 ```
 
 - Safe to rerun: `apply` recomputes the three columns from the pages every time, so **manual edits to those columns are overwritten**. Put lasting corrections in `OVERRIDE` (or `UNRESOLVED`) inside the script.
-- The matching rules and why they are the way they are: `output/next_steps.md`, step 4.
+- The matching rules and why they are the way they are: `NextSteps.md`, step 4.
 
 ## categories.py (main category and tags)
 
@@ -69,39 +70,17 @@ Writes `site/data.json` from `output/combined_tools_enriched.csv`. The website i
 
 ```
 python3 -I scripts/build_site.py              # writes site/data.json
-python3 -m http.server -d site 8000           # preview at http://localhost:8000
+python3 -m http.server -d site 1500           # preview at http://localhost:1500
+node scripts/site_test.mjs                    # browser test (headless Chrome)
 ```
 
 - Only the columns listed in `COLUMNS` are published. **`Mentioned by` (people's names) and the internal pipeline columns are left out on purpose.** Don't add them.
 - `site/data.json` is generated and gitignored. Cloudflare builds it on every deploy.
-- Filters are kept in the URL hash, so a filtered view can be bookmarked or shared, e.g. `#main=CRM&freemium=Yes`.
+- Filters are kept in the URL hash, so a filtered view can be bookmarked or shared, e.g. `#main=CRM&freemium=Yes`. The open tab is kept there too: `#view=analytics` (Tools is the default).
 
-### Hosting: Cloudflare Workers (static assets) + Cloudflare Access (free)
-
-`wrangler.jsonc` (at the project root) tells Cloudflare to serve the `site/` folder. There is no server code. Cloudflare now sends new static sites to Workers instead of Pages, which is why this is a Worker.
-
-Set up once:
-
-1. Go to **Compute → Workers & Pages → Create application → Import a repository** and pick `GTME_tools`. Settings:
-   - Project name: `gtme-tools` (must match `name` in `wrangler.jsonc`)
-   - Build command: `python3 scripts/build_site.py`
-   - Deploy command: `npx wrangler deploy`
-
-   Every push to `main` then rebuilds and redeploys the site at `https://gtme-tools.<subdomain>.workers.dev`.
-2. In Zero Trust, choose the **Free** plan (up to 50 users; it may ask for a card even at $0). The team name is `alex-gtm-tools`.
-3. Gate the site: open the Worker → **Access** tab → **Protect this Worker behind Access**.
-   - Scope: **All traffic**. The default, "Previews only", leaves the live site public.
-   - Authentication policy: one of the two preconfigured policies, either of which lets in only the owner today:
-     - **Email domain** (`bingo-films.com`, with a one-time code sent by email)
-     - **Cloudflare account** (members of this Cloudflare account only)
-   - Click **Apply Access**.
-4. Check the gate. In a private browser window:
-   - `https://gtme-tools.alexandre-3d6.workers.dev` and `/data.json` should both show the Cloudflare login page.
-   - After you log in, the site loads.
-
-To give someone outside the domain access, go to Zero Trust → **Access → Policies** and create an Allow policy that includes **Emails**. Attach it to the `gtme-tools` application, and make sure **One-time PIN** is enabled as a login method. No redeploy is needed. Per-branch preview URLs are switched off in `wrangler.jsonc`, so only `main` is ever online.
+Hosting and deploys (Cloudflare Workers + Access): see `documentation/deployment.md`. Testing the page in a browser: `node scripts/site_test.mjs`, see `documentation/testing-the-site.md`. How the page works: `documentation/website.md`.
 
 ## Not saved on purpose
 
-- The WebSearch/Tavily URL enrichment, the Tavily clean-ups and the 10-pair duplicate merge were done as one-off steps in the session and are not scripts. What was decided and why is in `output/next_steps.md`.
+- The WebSearch/Tavily URL enrichment, the Tavily clean-ups and the 10-pair duplicate merge were done as one-off steps in the session and are not scripts. What was decided and why is in `NextSteps.md`.
 - `tools.py` (an early RevOps list superseded by `revops_tools.py`) and the old pilot helpers `apply.py` and `merge.py` (they point at files that no longer exist).

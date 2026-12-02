@@ -6,7 +6,7 @@ Reads output/combined_tools_enriched.csv and writes site/data.json with only the
 columns the site shows. "Mentioned by" (names of people from the WhatsApp groups)
 and the internal pipeline columns are left out on purpose: they must not go online.
 
-Cloudflare Pages runs this as the build command on every push (output folder: site).
+Cloudflare Workers Builds runs this before deploying, on every push to main (documentation/deployment.md).
 """
 import csv
 import json
