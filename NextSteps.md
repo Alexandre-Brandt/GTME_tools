@@ -1,20 +1,21 @@
 # Tool enrichment: status and next steps
 
-Last updated: 2026-11-20 (after step 4, freemium and trial, the categorization and the website)
+Last updated: 2026-12-02 (moved here from `output/`; reference docs added in `documentation/`, see step 4e)
 
 ## Where things stand
 
 | File | What it is |
 |---|---|
-| `output/combined_tools_enriched.csv` | **Working file.** 296 tools merged from the two WhatsApp groups, plus URLs found by search. All rows searched once with WebSearch; the 83 unconfirmed rows and 23 chat-only rows were then re-checked with Tavily (2026-11-13). |
-| `output/next_steps.md` | This file. |
-| `data/combined_tools.csv` | Clean baseline: same 296 rows and UUIDs, but no web results. |
+| `output/combined_tools_enriched.csv` | **Working file.** 297 tools: 296 merged from the two WhatsApp groups plus 1 added by hand (Aurasell, step 4d), with URLs found by search. The 296 chat rows were all searched once with WebSearch; the 83 unconfirmed rows and 23 chat-only rows were then re-checked with Tavily (2026-11-13). |
+| `NextSteps.md` | This file: the running log of steps, decisions and open issues. |
+| `documentation/` | Reference pages: `data-dictionary.md` (columns and values), `website.md`, `testing-the-site.md`, `deployment.md`. |
+| `data/combined_tools.csv` | Clean baseline: same 297 rows and UUIDs, but no web results. |
 | `data/clayclub_tools.csv`, `data/revopschat_tools.csv` | Original per-group tool lists. Untouched. |
 | `data/stats/` | The per-group 3-KPI files (`clayclub_stats.md`, `revopschat_stats.md`). |
 | `data/transcripts/` | The two WhatsApp exports (source data). |
 | `scripts/` | Python scripts for the chat analysis and the page fetch, plus the fetch run state. See `scripts/README.md`. |
 | `site/` | Static website over the working CSV (search, filters, charts). `site/data.json` is built by `scripts/build_site.py` and not committed. See step 4c. |
-| `data/websites-markdown/` | 542 fetched pages (about 7 MB): `<UUID>.md` = company homepage (288), `<UUID>_product.md` = product page (53), `<UUID>_pricing.md` = pricing page (201). Each file starts with a front-matter block (uuid, tool, source_url, title, fetched date). |
+| `data/websites-markdown/` | 545 fetched pages (about 7 MB): `<UUID>.md` = company homepage (289), `<UUID>_product.md` = product page (54), `<UUID>_pricing.md` = pricing page (202). Each file starts with a front-matter block (uuid, tool, source_url, title, fetched date). |
 
 Both combined files share the same `UUID` per tool (left-most column). Use it as the join key for fetched markdown.
 
@@ -37,12 +38,12 @@ Both combined files share the same `UUID` per tool (left-most column). Use it as
 
 | Value | Meaning | Rows |
 |---|---|---|
-| `found` | A link on the vendor's own domain appeared in the results and matches the tool. | 278 |
+| `found` | A link on the vendor's own domain appeared in the results and matches the tool. | 279 |
 | `found (retry)` | Same, but only after a second, reworded search. | 14 |
 | `needs review` | Candidate or partial match that could not be confirmed. | 3 (Calltime, Cost, Sectorlens) |
 | `not found` | Nothing plausible after a retry. Only `Growblocks` (domain is now for sale). | 1 |
 
-Totals: 294 rows have a Company URL, 59 a Product URL, 8 a Pricing URL.
+Totals: 295 rows have a Company URL, 60 a Product URL, 202 a Pricing URL.
 
 ## Next steps (in order)
 
@@ -120,11 +121,40 @@ Totals: 294 rows have a Company URL, 59 a Product URL, 8 a Pricing URL.
   - Freemium Unknown → 212 tools.
   - Tag "AI agents" → 35 tools, including HubSpot Breeze.
   - Invalid hash values are ignored, and there were no console errors.
-- Hosting set up on 2026-11-20 (steps in `scripts/README.md`, "Hosting"):
+- Hosting set up on 2026-11-20 (steps in `documentation/deployment.md`):
   - Every push to `main` redeploys.
   - Cloudflare Access (Worker → Access tab, scope **All traffic**) uses one of the two preconfigured policies (the `bingo-films.com` email domain, or the Cloudflare account). Either way only the owner can log in. Checked in a private window: the site and `/data.json` both show the login page.
   - Nobody else is invited yet.
+- UI rework, in progress (2026-11-29):
+  - Two tabs: **Tools** (the table, first and opens by default) and **Analytics** (the charts). The tool total and data build date are in the page footer, bottom right.
+  - The filters, filter chips, tabs and tool count share one toolbar (`.toolbar`) and apply to both tabs. It stays on top while scrolling, except on screens of 860px or less.
+  - The open tab is kept in the hash (`view=analytics`; left out for Tools). Reset clears the filters but keeps the tab.
+  - Light/dark button (top right). The site follows the system setting until the button is clicked; the choice is then saved in the browser (`localStorage.theme`). An inline script in `index.html` sets `data-theme` on `<html>` before the first paint, and the dark colors are in `:root[data-theme=dark]` in `style.css`.
+  - Text size buttons S / M / L, left of the theme button (M is the default; saved in `localStorage.size`). They set `data-size` on `<html>`, which changes the root font size (90% / 100% / 118%). **Use `rem` for font sizes in `style.css`, not `px`**, or they won't scale. The charts read the scale through `textScale()` in `app.js`.
+  - Icons are in `site/assets/`: `computer_1.png` (yellow) is in the header and is the browser tab icon; `computer_2.png` (beige) isn't used yet.
+  - Charts and the table can't be measured while hidden, so `render()` resizes them when their tab opens. Keep this if you add tabs or charts.
 - Later: comments and a "date reviewed" per tool (in `todo.md`) would need storage. On the same free stack: Pages Functions + D1, with the user taken from the `Cf-Access-Authenticated-User-Email` header.
+
+### 4d. Tools added from `data/tool_name_dump.md`: Aurasell only (2026-11-30)
+- `data/tool_name_dump.md` is the user's own list of tool names, separate from the chats. **Aurasell** ("Aura Sell" in that file; the vendor writes it as one word) was added at the user's request. It is not mentioned in either transcript, so `Category`, `URL (chat)` and `Mentioned by` are blank.
+- UUID `9aa7334f-a894-479a-a8ab-c53b089e94e4`, added in alphabetical order to the working CSV, `data/combined_tools.csv` (UUID and name only) and `data/tool_categories.csv`. The per-group files are unchanged.
+- URLs confirmed with WebSearch and Tavily. Homepage, product and pricing pages saved.
+- Freemium and trial are both `Unknown`: the pricing page mentions neither (Startup plan $15,000/year, the other plans are custom). Counts are now freemium Unknown 213 and trial Unknown 212; the other counts in step 4 haven't changed. CRM now has 18 tools and the "AI agents" tag 36.
+- Main category CRM. It can also run on top of Salesforce or HubSpot.
+- Not added yet, also in that file: **Waalaxy, FellowAI, OtterAI**. The other five (HeyReach, Kickscale, Lightfield, Gainsight, Gong) were already in the dataset.
+- **Adding single tools later:** don't run `fetch_pages.py plan` or `pricing_plan` for this. They restart at batch 0, so `ingest` would overwrite the results of the 2026-11-13 run, and `pricing_plan` would also retry old tools with no pricing page. Instead, append the new units and one new batch to `plan_company.json` and `plan_pricing.json`, then `ingest` with that new batch number and run `merge`. Aurasell is company batch 16 and pricing batch 13, so the next ones are 17 and 14.
+
+### 4e. Documentation: DONE (2026-12-02)
+- `output/next_steps.md` moved to the project root as `NextSteps.md`. It stays the running log.
+- New reference pages in `documentation/`:
+  - `data-dictionary.md`: every column and value, what is published, which columns are generated.
+  - `website.md`: how the page works and the rules for changing it.
+  - `testing-the-site.md`: local preview and the browser test.
+  - `deployment.md`: the Cloudflare hosting section moved out of `scripts/README.md`, plus how a deploy works.
+- New `scripts/site_test.mjs`: one browser test (headless Chrome, Node 22, no npm packages) replacing the throwaway test scripts used during the UI rework. 48 checks, all passing on 2026-12-02. Expected counts come from `data.json`.
+- Local preview port is now 1500 in all docs (was 8000).
+- The subtitle under the title (naming the two WhatsApp groups) was removed; the owner will write a new tagline.
+- Open: adding a single tool by hand is too many manual steps (step 4d). A script to do it is the next improvement to consider.
 
 ### 5. Optional
 - Rows with no Product URL are mostly "homepage is the product". Take real product pages from the homepage fetch (step 3) rather than searching.
@@ -145,4 +175,4 @@ Totals: 294 rows have a Company URL, 59 a Product URL, 8 a Pricing URL.
 - Subagents share that cap, and several stopped partway when it ran out. Their unfinished rows were left unsearched, not recorded as failures.
 - Tavily search results are small when `include_domains` is used, so a batch of 12-14 parallel calls fits comfortably in one turn.
 - Scripts are in `scripts/` (see `scripts/README.md`): the chat analysis that builds the per-group CSVs and the page fetch. The URL enrichment and the duplicate merge were one-off steps and are not saved as scripts; the rules above are enough to recreate them.
-- Steps 1-4c are done. **Next session (decided 2026-11-20): rework the website UI/UX and the analytics charts** (`site/`). Preview locally with `python3 -I scripts/build_site.py && python3 -m http.server -d site 8000`. Pushing to `main` redeploys. After that: manual review of the `For manual review` rows and of the categories, then step 5 or the rest of `todo.md` (G2 ratings, LinkedIn URLs, locations).
+- Steps 1-4c are done, and Aurasell was added in 4d (Waalaxy, FellowAI and OtterAI were not). **In progress: rework of the website UI/UX and the analytics charts** (`site/`). The tabs are done (see 4c); the charts themselves haven't changed yet. Preview locally with `python3 -I scripts/build_site.py && python3 -m http.server -d site 1500`, test with `node scripts/site_test.mjs`. Pushing to `main` redeploys. After that: manual review of the `For manual review` rows and of the categories, then step 5 or the rest of `todo.md` (G2 ratings, LinkedIn URLs, locations).
