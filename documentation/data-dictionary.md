@@ -1,6 +1,6 @@
 # Data dictionary
 
-What each column and value means. The counts are from 2026-12-02 (297 tools). How the values were found, and the decisions behind them, are in [NextSteps.md](../NextSteps.md).
+What each column and value means. The counts are from 2026-12-02 (300 tools). How the values were found, and the decisions behind them, are in [NextSteps.md](../NextSteps.md).
 
 ## Files
 
@@ -11,7 +11,7 @@ What each column and value means. The counts are from 2026-12-02 (297 tools). Ho
 | `data/tool_categories.csv` | Where `Main category` and `Tags` are edited (UUID, Tool Name, Main category, Tags). |
 | `data/clayclub_tools.csv`, `data/revopschat_tools.csv` | The original per-group lists from the chat analysis. Never changed. |
 | `data/websites-markdown/` | Saved web pages: `<UUID>.md` (homepage), `<UUID>_product.md`, `<UUID>_pricing.md`. |
-| `data/tool_name_dump.md` | The owner's own list of tool names, outside the chats. Aurasell was added from it. |
+| `data/tool_name_dump.md` | The owner's own list of tool names, outside the chats. Aurasell, Waalaxy, Fellow and Otter.ai were added from it. |
 | `site/data.json` | What the website publishes (generated, see [website.md](website.md)). |
 
 **`UUID` is the join key** across all of these: the CSVs, the saved pages and `data.json`.
@@ -60,9 +60,9 @@ Used by `Has freemium` and `Has trial`. They come only from the saved pricing pa
 
 | Value | Meaning | Freemium | Trial |
 |---|---|---|---|
-| `Yes` | The pricing page clearly offers it. | 84 | 80 |
+| `Yes` | The pricing page clearly offers it. | 86 | 81 |
 | `No` | The pricing page **explicitly says** there is none. Never used just because nothing was found. | 0 | 5 |
-| `Unknown` | The page doesn't say, or there's no saved pricing page (95 tools). | 213 | 212 |
+| `Unknown` | The page doesn't say, or there's no saved pricing page (95 tools). | 214 | 214 |
 
 Filter on `Unknown` to find tools to check by hand. "Free for 14 days" counts as a trial, not a free plan.
 
@@ -81,7 +81,7 @@ Filter on `Unknown` to find tools to check by hand. "Free for 14 days" counts as
 
 | Value | Meaning | Tools |
 |---|---|---|
-| `found` | A link on the vendor's own domain appeared in the search results and matches the tool. | 279 |
+| `found` | A link on the vendor's own domain appeared in the search results and matches the tool. | 282 |
 | `found (retry)` | Same, but only after a second, reworded search. Slightly weaker evidence. | 14 |
 | `needs review` | A candidate that couldn't be confirmed. | 3 |
 | `not found` | Nothing plausible after a retry (Growblocks). | 1 |
@@ -90,7 +90,7 @@ Filter on `Unknown` to find tools to check by hand. "Free for 14 days" counts as
 
 | Value | Meaning | Tools |
 |---|---|---|
-| `fetched` | The homepage was saved in `data/websites-markdown/`. | 289 |
+| `fetched` | The homepage was saved in `data/websites-markdown/`. | 292 |
 | `fetch failed` | The site blocked the fetch, returned an empty page or a 404. | 6 |
 | blank | No Company URL to fetch. | 2 |
 | `verified` | Reserved for pages a human has read. Not used yet. | 0 |
@@ -117,7 +117,7 @@ fetched_with: tavily_extract (basic)
 ---
 ```
 
-Pages over 200,000 characters are cut, and the header then says `truncated: true`. There are 545 pages: 289 homepages, 54 product pages and 202 pricing pages.
+Pages over 200,000 characters are cut, and the header then says `truncated: true`. There are 551 pages: 292 homepages, 54 product pages and 205 pricing pages.
 
 ## CSV format
 

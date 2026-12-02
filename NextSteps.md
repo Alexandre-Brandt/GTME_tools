@@ -1,21 +1,21 @@
 # Tool enrichment: status and next steps
 
-Last updated: 2026-12-02 (moved here from `output/`; reference docs added in `documentation/`, see step 4e)
+Last updated: 2026-12-02 (added Waalaxy, Fellow, Otter.ai with `/add-tool`, now 300 tools, step 4d; docs step 4e; `add_tool.py` step 4f)
 
 ## Where things stand
 
 | File | What it is |
 |---|---|
-| `output/combined_tools_enriched.csv` | **Working file.** 297 tools: 296 merged from the two WhatsApp groups plus 1 added by hand (Aurasell, step 4d), with URLs found by search. The 296 chat rows were all searched once with WebSearch; the 83 unconfirmed rows and 23 chat-only rows were then re-checked with Tavily (2026-11-13). |
+| `output/combined_tools_enriched.csv` | **Working file.** 300 tools: 296 merged from the two WhatsApp groups plus 4 added by hand (Aurasell, Waalaxy, Fellow, Otter.ai, step 4d), with URLs found by search. The 296 chat rows were all searched once with WebSearch; the 83 unconfirmed rows and 23 chat-only rows were then re-checked with Tavily (2026-11-13). |
 | `NextSteps.md` | This file: the running log of steps, decisions and open issues. |
 | `documentation/` | Reference pages: `data-dictionary.md` (columns and values), `website.md`, `testing-the-site.md`, `deployment.md`. |
-| `data/combined_tools.csv` | Clean baseline: same 297 rows and UUIDs, but no web results. |
+| `data/combined_tools.csv` | Clean baseline: same 300 rows and UUIDs, but no web results. |
 | `data/clayclub_tools.csv`, `data/revopschat_tools.csv` | Original per-group tool lists. Untouched. |
 | `data/stats/` | The per-group 3-KPI files (`clayclub_stats.md`, `revopschat_stats.md`). |
 | `data/transcripts/` | The two WhatsApp exports (source data). |
 | `scripts/` | Python scripts for the chat analysis and the page fetch, plus the fetch run state. See `scripts/README.md`. |
 | `site/` | Static website over the working CSV (search, filters, charts). `site/data.json` is built by `scripts/build_site.py` and not committed. See step 4c. |
-| `data/websites-markdown/` | 545 fetched pages (about 7 MB): `<UUID>.md` = company homepage (289), `<UUID>_product.md` = product page (54), `<UUID>_pricing.md` = pricing page (202). Each file starts with a front-matter block (uuid, tool, source_url, title, fetched date). |
+| `data/websites-markdown/` | 551 fetched pages (about 7 MB): `<UUID>.md` = company homepage (292), `<UUID>_product.md` = product page (54), `<UUID>_pricing.md` = pricing page (205). Each file starts with a front-matter block (uuid, tool, source_url, title, fetched date). |
 
 Both combined files share the same `UUID` per tool (left-most column). Use it as the join key for fetched markdown.
 
@@ -43,7 +43,7 @@ Both combined files share the same `UUID` per tool (left-most column). Use it as
 | `needs review` | Candidate or partial match that could not be confirmed. | 3 (Calltime, Cost, Sectorlens) |
 | `not found` | Nothing plausible after a retry. Only `Growblocks` (domain is now for sale). | 1 |
 
-Totals: 295 rows have a Company URL, 60 a Product URL, 202 a Pricing URL.
+Totals (2026-12-02): 298 rows have a Company URL, 60 a Product URL, 205 a Pricing URL. The 3 tools added on 2026-12-02 are `found`, so `found` is now 282.
 
 ## Next steps (in order)
 
@@ -135,14 +135,20 @@ Totals: 295 rows have a Company URL, 60 a Product URL, 202 a Pricing URL.
   - Charts and the table can't be measured while hidden, so `render()` resizes them when their tab opens. Keep this if you add tabs or charts.
 - Later: comments and a "date reviewed" per tool (in `todo.md`) would need storage. On the same free stack: Pages Functions + D1, with the user taken from the `Cf-Access-Authenticated-User-Email` header.
 
-### 4d. Tools added from `data/tool_name_dump.md`: Aurasell only (2026-11-30)
+### 4d. Tools added from `data/tool_name_dump.md`: DONE (Aurasell 2026-11-30; Waalaxy, Fellow, Otter.ai 2026-12-02)
 - `data/tool_name_dump.md` is the user's own list of tool names, separate from the chats. **Aurasell** ("Aura Sell" in that file; the vendor writes it as one word) was added at the user's request. It is not mentioned in either transcript, so `Category`, `URL (chat)` and `Mentioned by` are blank.
 - UUID `9aa7334f-a894-479a-a8ab-c53b089e94e4`, added in alphabetical order to the working CSV, `data/combined_tools.csv` (UUID and name only) and `data/tool_categories.csv`. The per-group files are unchanged.
 - URLs confirmed with WebSearch and Tavily. Homepage, product and pricing pages saved.
 - Freemium and trial are both `Unknown`: the pricing page mentions neither (Startup plan $15,000/year, the other plans are custom). Counts are now freemium Unknown 213 and trial Unknown 212; the other counts in step 4 haven't changed. CRM now has 18 tools and the "AI agents" tag 36.
 - Main category CRM. It can also run on top of Salesforce or HubSpot.
-- Not added yet, also in that file: **Waalaxy, FellowAI, OtterAI**. The other five (HeyReach, Kickscale, Lightfield, Gainsight, Gong) were already in the dataset.
-- **Adding single tools later:** don't run `fetch_pages.py plan` or `pricing_plan` for this. They restart at batch 0, so `ingest` would overwrite the results of the 2026-11-13 run, and `pricing_plan` would also retry old tools with no pricing page. Instead, append the new units and one new batch to `plan_company.json` and `plan_pricing.json`, then `ingest` with that new batch number and run `merge`. Aurasell is company batch 16 and pricing batch 13, so the next ones are 17 and 14.
+- 2026-12-02, added with `/add-tool` / `scripts/add_tool.py` (step 4f), the first real run of it. Names follow the vendor's spelling, not the dump's ("FellowAI" is Fellow, "OtterAI" is Otter.ai):
+  - **Waalaxy** (`75029499-d118-470a-8682-818f9d4253c1`): `waalaxy.com`, Sales engagement (LinkedIn automation, AI SDR, ...). Trial Yes (14 days), freemium Unknown. The official site only showed up in Tavily, not in WebSearch (review sites only), so `URL source` is `Tavily`.
+  - **Fellow** (`983e8c27-9b93-4456-9aaa-7856021d810a`): `fellow.ai` (the older `fellow.app` still hosts the sign-up), Conversation intelligence. Freemium Yes, trial Unknown.
+  - **Otter.ai** (`79a95a2f-1087-4076-b80a-cac8f28e97c8`): `otter.ai`, Conversation intelligence. The pricing page didn't appear in the search results, so the script took the link from the homepage. Freemium Yes, trial Unknown.
+  - Otter's "Free forever" was split over two lines on its pricing page and was missed at first. `pricing_flags.py` now matches `free\s+forever` / `forever\s+free`; the report before and after differed only on Otter.
+- Counts now: 300 tools; freemium Yes 86 / Unknown 214; trial Yes 81 / No 5 / Unknown 214; 21 flagged for manual review; Conversation intelligence 13 tools, Sales engagement 25.
+- All 8 names in `data/tool_name_dump.md` are now in the dataset (HeyReach, Kickscale, Lightfield, Gainsight and Gong already were).
+- Aurasell was added with a one-off script, appending company batch 16 and pricing batch 13 by hand. Since 2026-12-02, use `/add-tool` or `scripts/add_tool.py` instead (step 4f, `documentation/adding-a-tool.md`).
 
 ### 4e. Documentation: DONE (2026-12-02)
 - `output/next_steps.md` moved to the project root as `NextSteps.md`. It stays the running log.
@@ -154,7 +160,13 @@ Totals: 295 rows have a Company URL, 60 a Product URL, 202 a Pricing URL.
 - New `scripts/site_test.mjs`: one browser test (headless Chrome, Node 22, no npm packages) replacing the throwaway test scripts used during the UI rework. 48 checks, all passing on 2026-12-02. Expected counts come from `data.json`.
 - Local preview port is now 1500 in all docs (was 8000).
 - The subtitle under the title (naming the two WhatsApp groups) was removed; the owner will write a new tagline.
-- Open: adding a single tool by hand is too many manual steps (step 4d). A script to do it is the next improvement to consider.
+
+### 4f. Simpler way to add tools by hand: DONE (2026-12-02)
+- `scripts/fetch_pages.py` is now safe to rerun: `plan` and `pricing_plan` only append batches for pages never planned (and `plan` still skips rows with a `Fetch check`, because 8 homepages were fetched in the pilot, before the plan files). `pricing_plan` never retries a tool that already had a pricing attempt. `ingest` refuses to overwrite a saved batch unless `FETCH_OVERWRITE=1`. A rerun of both plans on 2026-12-02 added nothing.
+- New `scripts/add_tool.py` (`add`, `next`, `ingest`, `finish`): the row in the three CSVs, the batches, the ingest (from a result file or a `request_id` in the session log), merge/apply/build and the safety checks. Tested end to end with a fake tool, then removed.
+- New project skill `/add-tool` (`.claude/skills/add-tool/SKILL.md`) for the parts that need Claude: search, Tavily, categories, docs.
+- How-to: `documentation/adding-a-tool.md`.
+- First used on 2026-12-02 for Waalaxy, Fellow and Otter.ai (step 4d): the round took one `add` per tool, two fetches (the second for the pricing link found on Otter's homepage) and `finish`; all checks passed.
 
 ### 5. Optional
 - Rows with no Product URL are mostly "homepage is the product". Take real product pages from the homepage fetch (step 3) rather than searching.
@@ -175,4 +187,4 @@ Totals: 295 rows have a Company URL, 60 a Product URL, 202 a Pricing URL.
 - Subagents share that cap, and several stopped partway when it ran out. Their unfinished rows were left unsearched, not recorded as failures.
 - Tavily search results are small when `include_domains` is used, so a batch of 12-14 parallel calls fits comfortably in one turn.
 - Scripts are in `scripts/` (see `scripts/README.md`): the chat analysis that builds the per-group CSVs and the page fetch. The URL enrichment and the duplicate merge were one-off steps and are not saved as scripts; the rules above are enough to recreate them.
-- Steps 1-4c are done, and Aurasell was added in 4d (Waalaxy, FellowAI and OtterAI were not). **In progress: rework of the website UI/UX and the analytics charts** (`site/`). The tabs are done (see 4c); the charts themselves haven't changed yet. Preview locally with `python3 -I scripts/build_site.py && python3 -m http.server -d site 1500`, test with `node scripts/site_test.mjs`. Pushing to `main` redeploys. After that: manual review of the `For manual review` rows and of the categories, then step 5 or the rest of `todo.md` (G2 ratings, LinkedIn URLs, locations).
+- Steps 1-4f are done; 4 tools were added by hand in 4d (use `/add-tool` for more). **In progress: rework of the website UI/UX and the analytics charts** (`site/`). The tabs are done (see 4c); the charts themselves haven't changed yet. Preview locally with `python3 -I scripts/build_site.py && python3 -m http.server -d site 1500`, test with `node scripts/site_test.mjs`. Pushing to `main` redeploys. After that: manual review of the `For manual review` rows and of the categories, then step 5 or the rest of `todo.md` (G2 ratings, LinkedIn URLs, locations).

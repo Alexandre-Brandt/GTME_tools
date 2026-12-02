@@ -32,13 +32,24 @@ python3 -I scripts/fetch_pages.py merge                       # Fetch check, Fet
 python3 -I scripts/fetch_pages.py status
 ```
 
-- `plan` skips rows whose `Fetch check` is already filled, so a rerun only picks up new or unfetched rows.
-- **To add a single tool, don't rerun `plan` or `pricing_plan`:** batch numbers restart at 0, and `ingest` would overwrite the old `state_*.json` files. Append a new batch to the plan files instead (see `NextSteps.md`, step 4d).
+- Safe to rerun. `plan` and `pricing_plan` only **add** batches after the existing ones, for pages never planned (`plan` also skips rows whose `Fetch check` is filled). `pricing_plan` never retries a tool that already had a pricing attempt. `ingest` refuses to overwrite a saved batch unless `FETCH_OVERWRITE=1`. `status` lists the batches still to ingest.
+- To add a tool by hand, use `add_tool.py` (below), which calls these for you.
 - Pages over 200,000 characters are cut, and the header says `truncated: true`.
 - Failed pages are recorded with the reason in `scripts/fetch_state/state_*.json`. `merge` is safe to repeat (it uses the date stored in each record).
 - Set `FETCH_DEPTH=advanced` when ingesting advanced-depth results so the file header is right.
 - `scripts/fetch_state/` holds the plans and results of the 2026-11-13 run (642 records). `state_retry_00.json` is the advanced-depth retry; it overrides the earlier failures in `merge`.
 - Pricing pages with almost no pricing words were deleted by hand after the run (15 of them) and marked failed in the state files. The script does not do that check yet.
+
+## add_tool.py (adding a tool by hand)
+
+```
+python3 -I scripts/add_tool.py add "<Name>" --company <url> [--product <url>] [--pricing <url>] --source "..." --main "..." --tags "..."
+python3 -I scripts/add_tool.py next               # URLs still to fetch, as one JSON list for tavily_extract
+python3 -I scripts/add_tool.py ingest <file|id>   # result file, or the request_id of an inline result in the session log
+python3 -I scripts/add_tool.py finish             # merge, apply, build_site, then the safety checks
+```
+
+Full how-to, options and checks: `documentation/adding-a-tool.md`. In Claude Code, `/add-tool <names>` runs the whole thing.
 
 ## pricing_flags.py (freemium and trial, step 4)
 
