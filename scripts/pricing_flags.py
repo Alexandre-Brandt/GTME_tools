@@ -30,7 +30,7 @@ UNRESOLVED = {
 
 F = re.IGNORECASE
 FREEMIUM_YES = [
-    r'free plan', r'free forever', r'forever free', r'free tier',
+    r'free plan', r'free\s+forever', r'forever\s+free', r'free tier',
     r'free version', r'free edition', r'community edition', r'free account',
     r'free for (?:up to|individuals?|personal|small teams|startups|everyone|\d+(?!\d)(?!\s*(?:days?|weeks?|months?|years?)))',
     # $0 only with a billing period after it, or right after the word "Free"

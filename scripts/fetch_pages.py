@@ -3,12 +3,16 @@
 Run from anywhere with: python3 -I scripts/fetch_pages.py <cmd> ...
 
 Commands
-  plan                       build stage-1 batches (company/product pages) -> plan_company.json
-  pricing_plan               build stage-2 batches (pricing pages) from the saved company pages -> plan_pricing.json
+  plan                       add batches for company/product pages not planned yet -> plan_company.json
+  pricing_plan               add batches for pricing pages not planned yet (needs the saved company page) -> plan_pricing.json
   urls <stage> <b>           print the JSON list of unique URLs of batch b (stage = company|pricing)
   ingest <stage> <b> <file>  read a saved tavily_extract result file, write markdown files, record status
-  merge                      write recorded status into output/combined_tools_enriched.csv (run once, at the end)
-  status                     print progress
+  merge                      write recorded status into output/combined_tools_enriched.csv
+  status                     print progress and the batches still to ingest
+
+Safe to rerun: `plan` and `pricing_plan` only ever ADD batches after the existing ones, for pages that
+were never planned, so old batch numbers and their results are never touched. `ingest` refuses to
+overwrite a batch that was already ingested (set FETCH_OVERWRITE=1 to redo one on purpose).
 
 Environment: FETCH_DEPTH (basic|advanced, only recorded in the file header), FETCH_DATE (default today).
 The tavily_extract call itself is made by an agent/session; this script only plans batches, ingests
@@ -58,17 +62,37 @@ def batches(units):
     return out
 
 
-def save_plan(name, units):
-    b = batches(units)
-    json.dump({'units': units, 'batches': b}, open(f'{ST}/plan_{name}.json', 'w'), indent=0)
-    nurl = sum(len({norm(units[i]['url']) for i in bb}) for bb in b)
-    print(f'{name}: {len(units)} units, {nurl} unique urls, {len(b)} batches of <= {BATCH} urls')
+def load_plan(name):
+    pf = f'{ST}/plan_{name}.json'
+    return json.load(open(pf)) if os.path.exists(pf) else {'units': [], 'batches': []}
+
+
+def planned(name):
+    """(uuid, kind, normalised url) of every unit already in the plan"""
+    return {(u['uuid'], u['kind'], norm(u['url'])) for u in load_plan(name)['units']}
+
+
+def save_plan(name, new_units):
+    """Append new_units as new batches after the existing ones. Existing units and batches are kept as they are."""
+    p = load_plan(name)
+    known = planned(name)
+    new_units = [u for u in new_units if (u['uuid'], u['kind'], norm(u['url'])) not in known]
+    if not new_units:
+        print(f'{name}: nothing new to plan ({len(p["batches"])} batches, all kept)')
+        return []
+    first, offset = len(p['batches']), len(p['units'])
+    p['units'] += new_units
+    p['batches'] += [[i + offset for i in bb] for bb in batches(new_units)]
+    json.dump(p, open(f'{ST}/plan_{name}.json', 'w'), indent=0)
+    added = list(range(first, len(p['batches'])))
+    print(f'{name}: added {len(new_units)} units as batch{"es" if len(added) > 1 else ""} {", ".join(map(str, added))}')
+    return added
 
 
 def cmd_plan():
     units = []
     for r in load_rows():
-        if not r['Company URL'] or r['Fetch check']:
+        if not r['Company URL'] or r['Fetch check']:   # already fetched (or tried): some were fetched before plans existed
             continue
         units.append({'uuid': r['UUID'], 'tool': r['Tool Name'], 'kind': 'company', 'url': r['Company URL']})
         if r['Product URL'] and norm(r['Product URL']) != norm(r['Company URL']):
@@ -91,11 +115,12 @@ def read_md(path):
 
 def cmd_pricing_plan():
     units = []
+    tried = {u['uuid'] for u in load_plan('pricing')['units']}   # never retry a tool that already had a pricing attempt
     for r in load_rows():
         uid = r['UUID']
         cpath = f'{MD}/{uid}.md'
         ppath = f'{MD}/{uid}_pricing.md'
-        if not os.path.exists(cpath) or os.path.exists(ppath):
+        if uid in tried or not os.path.exists(cpath) or os.path.exists(ppath):
             continue
         if r['Pricing URL']:
             units.append({'uuid': uid, 'tool': r['Tool Name'], 'kind': 'pricing', 'url': r['Pricing URL'], 'how': 'known'})
@@ -143,6 +168,11 @@ def state_path(stage, b):
 
 def cmd_ingest(stage, b, resfile):
     p = get_plan(stage)
+    if int(b) >= len(p['batches']):
+        sys.exit(f'ERROR: {stage} has no batch {b} (batches 0-{len(p["batches"]) - 1})')
+    if os.path.exists(state_path(stage, b)) and os.environ.get('FETCH_OVERWRITE') != '1':
+        sys.exit(f'ERROR: {stage} batch {b} was already ingested ({os.path.basename(state_path(stage, b))}). '
+                 'Set FETCH_OVERWRITE=1 to redo it.')
     raw = open(resfile, encoding='utf-8').read()
     try:
         d = json.loads(raw)
@@ -212,15 +242,16 @@ def cmd_merge():
     print(f'merged: {n[0]} fetched, {n[1]} fetch failed, {n[2]} pricing pages fetched')
 
 
+def pending(stage):
+    """batch numbers that are planned but not ingested yet"""
+    return [b for b in range(len(load_plan(stage)['batches'])) if not os.path.exists(state_path(stage, b))]
+
+
 def cmd_status():
     for stage in ('company', 'pricing'):
-        pf = f'{ST}/plan_{stage}.json'
-        if not os.path.exists(pf):
-            print(stage, 'no plan yet')
-            continue
-        p = json.load(open(pf))
-        done = sorted(glob.glob(f'{ST}/state_{stage}_*.json'))
-        print(f'{stage}: {len(done)}/{len(p["batches"])} batches ingested')
+        n = len(load_plan(stage)['batches'])
+        todo = pending(stage)
+        print(f'{stage}: {n - len(todo)}/{n} batches ingested' + (f', to do: {", ".join(map(str, todo))}' if todo else ''))
 
 
 if __name__ == '__main__':
