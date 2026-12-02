@@ -10,6 +10,7 @@ Cloudflare Workers Builds runs this before deploying, on every push to main (doc
 """
 import csv
 import json
+import math
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -34,6 +35,25 @@ COLUMNS = {
 }
 FLAG_VALUES = {'Yes', 'No', 'Unknown'}
 
+# Completeness score: which datapoints a tool has, out of 5 (shown as five circles on the site).
+# Each entry is (label shown on the site, test on the CSV row). To count a new column, add a line here:
+# the score is always scaled to 5, rounded to the nearest half.
+# Product URL is left out on purpose: blank usually means the homepage is the product, not missing data.
+DATAPOINTS = [
+    ('Website', lambda r: bool(r['Company URL'].strip())),
+    ('Pricing page', lambda r: bool(r['Pricing URL'].strip())),
+    ('Freemium known', lambda r: r['Has freemium'].strip() in ('Yes', 'No')),
+    ('Trial known', lambda r: r['Has trial'].strip() in ('Yes', 'No')),
+    ('Chat description', lambda r: bool(r['Category'].strip())),
+]
+
+
+def completeness(row):
+    """Score out of 5 (in halves) and the labels of the datapoints that are missing."""
+    missing = [label for label, has in DATAPOINTS if not has(row)]
+    covered = len(DATAPOINTS) - len(missing)
+    return math.floor(covered / len(DATAPOINTS) * 10 + 0.5) / 2, missing
+
 
 def main():
     with open(CSV, encoding='utf-8', newline='') as f:
@@ -47,6 +67,7 @@ def main():
     for r in rows:
         t = {key: r[col].strip() for col, key in COLUMNS.items()}
         t['tags'] = [s.strip() for s in t['tags'].split(';') if s.strip()]
+        t['score'], t['missing'] = completeness(r)
         for flag in ('freemium', 'trial'):
             if t[flag] not in FLAG_VALUES:
                 problems.append(f'{t["name"]}: {flag} = "{t[flag]}"')

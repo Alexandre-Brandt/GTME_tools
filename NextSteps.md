@@ -168,6 +168,11 @@ Totals (2026-12-02): 298 rows have a Company URL, 60 a Product URL, 205 a Pricin
 - How-to: `documentation/adding-a-tool.md`.
 - First used on 2026-12-02 for Waalaxy, Fellow and Otter.ai (step 4d): the round took one `add` per tool, two fetches (the second for the pricing link found on Otter's homepage) and `finish`; all checks passed.
 
+### 4g. Completeness score: branch `completeness-score` (2026-12-02)
+- A score out of 5 per tool, shown as five circles in a new table column (sortable) and in the row details with what's missing. Computed in `build_site.py` (`DATAPOINTS`); published as `score` and `missing` in `data.json`. Datapoints: website, pricing page, freemium known, trial known, chat description (Product URL left out on purpose).
+- Branched from `website-interface`, because it builds on the new table design.
+- Browser test: 52 checks, all passing.
+
 ### 5. Optional
 - Rows with no Product URL are mostly "homepage is the product". Take real product pages from the homepage fetch (step 3) rather than searching.
 - Optionally re-check the 14 `found (retry)` rows with Tavily (about 14 searches).

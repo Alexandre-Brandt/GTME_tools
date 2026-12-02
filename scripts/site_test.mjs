@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 const SITE = resolve(dirname(fileURLToPath(import.meta.url)), '../site');
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 // Columns build_site.py may publish (its COLUMNS allow-list). Anything else in data.json is a leak.
-const ALLOWED_KEYS = ['id', 'name', 'main', 'tags', 'chat_category', 'company_url', 'product_url', 'pricing_url', 'freemium', 'trial', 'review'];
+const ALLOWED_KEYS = ['id', 'name', 'main', 'tags', 'chat_category', 'company_url', 'product_url', 'pricing_url', 'freemium', 'trial', 'review', 'score', 'missing'];
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const results = [];
@@ -41,6 +41,8 @@ const N = tools.length;
 const extraKeys = [...new Set(tools.flatMap((t) => Object.keys(t)))].filter((k) => !ALLOWED_KEYS.includes(k));
 check('data.json only has published columns (no "Mentioned by")', extraKeys.length === 0, extraKeys.join(', '));
 check('data.json count matches its tool list', data.count === N, `${data.count} vs ${N}`);
+check('every tool has a completeness score from 0 to 5 in halves',
+  tools.every((t) => t.score >= 0 && t.score <= 5 && Number.isInteger(t.score * 2) && Array.isArray(t.missing)));
 
 const search = (t) => [t.name, t.main, t.chat_category, ...t.tags].join(' ').toLowerCase();
 const expect = {
@@ -50,6 +52,7 @@ const expect = {
   freemiumUnknown: tools.filter((t) => t.freemium === 'Unknown').length,
   aiAgents: tools.filter((t) => t.tags.includes('AI agents')).length,
   review: tools.filter((t) => t.review).length,
+  fullScore: tools.filter((t) => t.score === 5).length,
 };
 const countText = (n) => (n === N ? `${n} tools` : `${n} of ${N} tools`);
 
@@ -162,6 +165,15 @@ try {
   check('invalid hash values are ignored', (await count()) === countText(N) && (await view()) === 'tools+tools', `${await count()} ${await view()}`);
   await open('#q=zzzzqq');
   check('no match: "0 of N" and the empty message', (await count()) === countText(0) && (await ev(`!!document.querySelector('.tabulator-placeholder')`)));
+
+  // ----- completeness -----
+  await open();
+  check('every row shows five completeness circles', (await ev(`[...document.querySelectorAll('.tabulator-row .score')].every((s) => s.querySelectorAll('.dot').length === 5)`)));
+  check('filled circles match the scores', (await ev(`document.querySelectorAll('.tabulator-row .dot.full').length`)) === tools.reduce((n, t) => n + Math.floor(t.score), 0));
+  await click('.tabulator-col[tabulator-field=score] .tabulator-col-title');
+  check(`sorting by completeness puts the ${expect.fullScore} complete tools first`,
+    (await ev(`[...document.querySelectorAll('.tabulator-row .score')].slice(0, ${expect.fullScore}).every((s) => s.querySelectorAll('.dot.full').length === 5)`)));
+  await shot('06_completeness_sorted');
 
   // ----- row details -----
   await open();

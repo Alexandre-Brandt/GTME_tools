@@ -377,6 +377,17 @@ function tagsCell(cell) {
 
 const pill = (cell) => el('span', { className: `pill ${cell.getValue()}`, textContent: cell.getValue() });
 
+// Completeness: five circles, full, half or empty (score out of 5 in halves, from build_site.py).
+const scoreText = (t) => `${t.score}/5` + (t.missing.length ? ` · missing: ${t.missing.join(', ').toLowerCase()}` : ' · all datapoints');
+
+function scoreCell(cell) {
+  const t = cell.getData();
+  const dots = [1, 2, 3, 4, 5].map((i) => el('span', {
+    className: 'dot ' + (t.score >= i ? 'full' : t.score >= i - 0.5 ? 'half' : 'empty'),
+  }));
+  return el('span', { className: 'score', title: scoreText(t), role: 'img', ariaLabel: `Completeness ${t.score} out of 5` }, dots);
+}
+
 function details(t) {
   const rows = [
     ['Said in the chat', t.chat_category || '—'],
@@ -384,6 +395,7 @@ function details(t) {
     ['Product page', link(t.product_url, t.product_url) || '—'],
     ['Pricing page', link(t.pricing_url, t.pricing_url) || '—'],
     ['All tags', t.tags.join(', ')],
+    ['Completeness', scoreText(t)],
   ];
   if (t.review) rows.push(['Manual review', t.review]);
   return el('dl', { className: 'details' }, rows.flatMap(([k, v]) => [el('dt', { textContent: k }), el('dd', {}, v)]));
@@ -404,6 +416,10 @@ function setupTable() {
       { title: 'Tags', field: 'tags', formatter: tagsCell, headerSort: false, minWidth: 200, widthGrow: 4, responsive: 3 },
       { title: 'Freemium', field: 'freemium', formatter: pill, width: 125, hozAlign: 'center', headerHozAlign: 'center', responsive: 2 },
       { title: 'Trial', field: 'trial', formatter: pill, width: 125, hozAlign: 'center', headerHozAlign: 'center', responsive: 2 },
+      {
+        title: 'Completeness', field: 'score', formatter: scoreCell, width: 140, hozAlign: 'center', headerHozAlign: 'center',
+        responsive: 3, sorter: 'number', headerSortStartingDir: 'desc', headerTooltip: 'How many of the 5 datapoints we have for this tool',
+      },
       {
         title: 'Pricing', field: 'pricing_url', headerSort: false, width: 105, responsive: 4,
         formatter: (cell) => link(cell.getValue(), 'Pricing ↗') || '',
