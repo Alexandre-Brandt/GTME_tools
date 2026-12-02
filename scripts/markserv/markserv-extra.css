@@ -1,0 +1,67 @@
+/* Grey out checked to-do items. Loose lists wrap the checkbox in a <p>. */
+li.task-list-item:has(> input.task-list-item-checkbox:checked),
+li.task-list-item:has(> p:first-child > input.task-list-item-checkbox:checked) {
+	opacity: 0.6;
+}
+/* Do not dim twice: a checked item inside an already dimmed checked item */
+li.task-list-item:has(> input.task-list-item-checkbox:checked) li.task-list-item:has(> input.task-list-item-checkbox:checked),
+li.task-list-item:has(> p:first-child > input.task-list-item-checkbox:checked) li.task-list-item:has(> input.task-list-item-checkbox:checked),
+li.task-list-item:has(> input.task-list-item-checkbox:checked) li.task-list-item:has(> p:first-child > input.task-list-item-checkbox:checked),
+li.task-list-item:has(> p:first-child > input.task-list-item-checkbox:checked) li.task-list-item:has(> p:first-child > input.task-list-item-checkbox:checked) {
+	opacity: 1;
+}
+
+/* More space between a checkbox and its text (added locally; theme default is 0.2em) */
+.markdown-body li.task-list-item input.task-list-item-checkbox {
+	margin-right: 0.7em;
+}
+
+/* More vertical space between list items (added locally; theme default is 0.25em) */
+.markdown-body ul li + li,
+.markdown-body ol li + li,
+.markdown-body li.task-list-item + li.task-list-item {
+	margin-top: 0.6em;
+}
+
+/* More space above headings (added locally; theme default is 24px) */
+.markdown-body h1,
+.markdown-body h2,
+.markdown-body h3,
+.markdown-body h4,
+.markdown-body h5,
+.markdown-body h6 {
+	margin-top: 2.5rem;
+}
+
+/* Grey background for table header cells. Light grey on light themes;
+   on the dark theme a lighter grey than the page, so the light text stays readable. */
+.markdown-body table th {
+	background-color: #e6e8eb;
+}
+[data-theme="dark"] .markdown-body table th {
+	background-color: #3a414b;
+}
+
+/* Wide tables: a table may grow past the text column, up to the window width, so long cells
+   (e.g. the Filters column in documentation/clay-segments.md) wrap less. It stays centred on the page.
+   Narrow tables keep their place: min-width keeps the box as wide as the text column, so centring
+   it does not move it, and the cells stay left-aligned inside. Change 96vw to set the limit. */
+.markdown-body table {
+	min-width: 100%;
+	max-width: 96vw;
+	position: relative;
+	left: 50%;
+	transform: translateX(-50%);
+}
+
+/* Even more space between checkbox items */
+.markdown-body li.task-list-item + li.task-list-item {
+	margin-top: 1.1em;
+}
+
+/* (done/total) counts in the Contents list */
+.md-count {
+	color: #8b949e;
+	font-size: 0.85em;
+	white-space: nowrap;
+}

@@ -23,7 +23,7 @@ python3 -m http.server -d site 1500                  # preview at http://localho
 node scripts/site_test.mjs                           # browser test of the site (after build_site.py)
 ```
 
-`scripts/README.md` documents every script. `documentation/` has the reference pages: `data-dictionary.md` (columns and values), `website.md`, `testing-the-site.md` and `deployment.md`. Update them when the behaviour they describe changes.
+`scripts/README.md` documents every script. `documentation/` has the reference pages: `data-dictionary.md` (columns and values), `website.md`, `testing-the-site.md` and `deployment.md`. Update them when the behaviour they describe changes. To read them in a browser: `markserv .` from the project root (setup in `scripts/markserv/README.md`).
 
 ## Data flow
 

@@ -1,0 +1,50 @@
+<script>
+// Show (done/total) checkbox counts next to each Contents link.
+// A section runs from its heading to the next heading of the same or a higher level.
+// "Next Steps ..." headings are groups: they run to the next "Next Steps ..." heading.
+(function() {
+	var root = document.querySelector('.markdown-body');
+	if (!root) return;
+	var observer;
+	function update() {
+		if (observer) observer.disconnect();
+		try {
+			var label = [].slice.call(root.querySelectorAll('p > strong')).filter(function(s) {
+				return s.textContent.trim() === 'Contents';
+			})[0];
+			var ul = label && label.parentElement.nextElementSibling;
+			if (ul && ul.tagName === 'UL') {
+				ul.querySelectorAll('a[href^="#"]').forEach(function(a) {
+					var old = a.querySelector('.md-count');
+					if (old) old.remove();
+					var h = root.querySelector('#' + CSS.escape(decodeURIComponent(a.getAttribute('href').slice(1))));
+					if (!h) return;
+					var level = +h.tagName.charAt(1);
+					var group = /^Next Steps /.test(h.textContent);
+					var done = 0, total = 0, n = h.nextElementSibling;
+					while (n) {
+						if (/^H[1-6]$/.test(n.tagName)) {
+							if (group ? /^Next Steps /.test(n.textContent) : +n.tagName.charAt(1) <= level) break;
+						}
+						n.querySelectorAll('input.task-list-item-checkbox').forEach(function(c) {
+							total++;
+							if (c.checked) done++;
+						});
+						n = n.nextElementSibling;
+					}
+					if (total) {
+						var span = document.createElement('span');
+						span.className = 'md-count';
+						span.textContent = ' (' + done + '/' + total + ')';
+						a.appendChild(span);
+					}
+				});
+			}
+		} finally {
+			observer = observer || new MutationObserver(function() { update(); });
+			observer.observe(root, {childList: true, subtree: true});
+		}
+	}
+	update();
+})();
+</script>
