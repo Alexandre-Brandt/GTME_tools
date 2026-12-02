@@ -3,8 +3,8 @@
 Reads data/websites-markdown/<UUID>_pricing.md and matches wording, not prices
 (extracted prices are sometimes garbled).
 
-  python3 -I scripts/pricing_flags.py report [out.tsv]   dry run: summary + one row per tool with the matched text
-  python3 -I scripts/pricing_flags.py apply              write Has freemium, Has trial, For manual review to the CSV
+  python3 -I scripts/data_pipeline/pricing_flags.py report [out.tsv]   dry run: summary + one row per tool with the matched text
+  python3 -I scripts/data_pipeline/pricing_flags.py apply              write Has freemium, Has trial, For manual review to the CSV
 
 Values: Yes when the page says so, No only when the page says there is none,
 Unknown when the page does not say (or there is no pricing page). Rows where the page only says something vague
@@ -15,7 +15,7 @@ import re
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 CSV = ROOT / 'output/combined_tools_enriched.csv'
 MD = ROOT / 'data/websites-markdown'
 REVIEW_COL = 'For manual review'

@@ -6,7 +6,7 @@ The website is online at **https://gtme-tools.alexandre-3d6.workers.dev**, behin
 
 ```
 push to main ──▶ Cloudflare Workers Builds
-                   1. python3 scripts/build_site.py   (CSV -> site/data.json)
+                   1. python3 scripts/website/build_site.py   (CSV -> site/data.json)
                    2. npx wrangler deploy             (uploads site/ as static assets)
                  ──▶ https://gtme-tools.alexandre-3d6.workers.dev
 browser ──▶ Cloudflare Access (login) ──▶ the page and data.json
@@ -20,8 +20,8 @@ browser ──▶ Cloudflare Access (login) ──▶ the page and data.json
 ### Before pushing to `main`
 
 ```sh
-python3 -I scripts/build_site.py     # stops with a message if the data has a problem
-node scripts/site_test.mjs           # browser test, see testing-the-site.md
+python3 -I scripts/website/build_site.py     # stops with a message if the data has a problem
+node scripts/website/site_test.mjs           # browser test, see testing-the-site.md
 ```
 
 If `build_site.py` fails, the Cloudflare build fails in the same way and the previous version stays online.
@@ -36,7 +36,7 @@ If `build_site.py` fails, the Cloudflare build fails in the same way and the pre
 
 1. Go to **Compute → Workers & Pages → Create application → Import a repository** and pick `GTME_tools`. Settings:
    - Project name: `gtme-tools` (must match `name` in `wrangler.jsonc`)
-   - Build command: `python3 scripts/build_site.py`
+   - Build command: `python3 scripts/website/build_site.py` (was `python3 scripts/build_site.py` until the scripts moved into subfolders on 2026-12-02; change it under the Worker → **Settings → Build → Build command**)
    - Deploy command: `npx wrangler deploy`
 
    Every push to `main` then rebuilds and redeploys the site at `https://gtme-tools.<subdomain>.workers.dev`.
@@ -61,7 +61,7 @@ Nobody else is invited yet.
 
 - **Free**, and works with a private GitHub repo. GitHub Pages can't publish a private repo on the free plan.
 - **A real gate.** Cloudflare Access blocks requests at the server, so nothing, including `data.json`, is sent before login. A login screen inside the page (like a Supabase login) would hide the page but leave the data file downloadable by anyone with the URL.
-- **What is published** is limited to the columns in `COLUMNS` in `scripts/build_site.py`. `Mentioned by` (names of people in the WhatsApp groups) and the transcripts must never go online, even behind the login. See [data-dictionary.md](data-dictionary.md).
+- **What is published** is limited to the columns in `COLUMNS` in `scripts/website/build_site.py`. `Mentioned by` (names of people in the WhatsApp groups) and the transcripts must never go online, even behind the login. See [data-dictionary.md](data-dictionary.md).
 
 ## Later
 

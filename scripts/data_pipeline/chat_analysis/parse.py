@@ -1,5 +1,5 @@
 from pathlib import Path
-ROOT=Path(__file__).resolve().parents[2]
+ROOT=Path(__file__).resolve().parents[3]
 import re, sys, collections, json
 txt=open(sys.argv[1],encoding='utf-8').read()
 pat=re.compile(r'^\u200e?\[(\d{4}-\d{2}-\d{2}), ([^\]]+)\] (.*?): ', re.M)

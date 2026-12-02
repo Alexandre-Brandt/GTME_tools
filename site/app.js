@@ -466,7 +466,7 @@ async function main() {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     data = await res.json();
   } catch (err) {
-    $('count').textContent = `Could not load data.json (${err.message}). Run python3 -I scripts/build_site.py first.`;
+    $('count').textContent = `Could not load data.json (${err.message}). Run python3 -I scripts/website/build_site.py first.`;
     return;
   }
   tools = data.tools.map((t) => ({ ...t, _search: [t.name, t.main, t.chat_category, ...t.tags].join(' ').toLowerCase() }));

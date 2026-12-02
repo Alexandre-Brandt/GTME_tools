@@ -1,5 +1,5 @@
 // Cloudflare Worker that serves the static site in site/ (no server code).
-// Workers Builds runs `python3 scripts/build_site.py` first (creates site/data.json), then `npx wrangler deploy`.
+// Workers Builds runs `python3 scripts/website/build_site.py` first (creates site/data.json), then `npx wrangler deploy`.
 // The name must match the project name in the Cloudflare dashboard.
 {
   "name": "gtme-tools",

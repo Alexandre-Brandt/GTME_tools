@@ -14,7 +14,7 @@ Last updated: 2026-12-02 (added Waalaxy, Fellow, Otter.ai with `/add-tool`, now 
 | `data/stats/` | The per-group 3-KPI files (`clayclub_stats.md`, `revopschat_stats.md`). |
 | `data/transcripts/` | The two WhatsApp exports (source data). |
 | `scripts/` | Python scripts for the chat analysis and the page fetch, plus the fetch run state. See `scripts/README.md`. |
-| `site/` | Static website over the working CSV (search, filters, charts). `site/data.json` is built by `scripts/build_site.py` and not committed. See step 4c. |
+| `site/` | Static website over the working CSV (search, filters, charts). `site/data.json` is built by `scripts/website/build_site.py` and not committed. See step 4c. |
 | `data/websites-markdown/` | 551 fetched pages (about 7 MB): `<UUID>.md` = company homepage (292), `<UUID>_product.md` = product page (54), `<UUID>_pricing.md` = pricing page (205). Each file starts with a front-matter block (uuid, tool, source_url, title, fetched date). |
 
 Both combined files share the same `UUID` per tool (left-most column). Use it as the join key for fetched markdown.
@@ -79,10 +79,10 @@ Totals (2026-12-02): 298 rows have a Company URL, 60 a Product URL, 205 a Pricin
 - **6 company pages still `fetch failed`:** `g2.com`, `openregister.de`, `phantombuster.com`, `sweep.io` (blocked even at advanced depth), `deepseek.com` (empty page, JavaScript app) and `tome.app` (404, the product looks dead). Options: try WebFetch or a browser, or leave blank.
 - **Dead product URLs** (recorded by the earlier search, now 404 or empty): Attention (`/ads/conversation-intelligence-software/`), Default (`/product/routing`), Lucidchart (`/pages/landing/process-mapping`), Valuecase (`/digital-sales-room`), AgentGPT (`agentgpt.reworkd.ai` is an empty app shell). These Product URL cells should be corrected or blanked.
 - Not done: a human read of the pages (`verified`). A sample check of 10-20 pages would be worthwhile, because some sites changed (Freckle, Needle, XLR8, Tome).
-- The fetch script is saved in the project as `scripts/fetch_pages.py` (plan, ingest, merge), with the run state in `scripts/fetch_state/`. See `scripts/README.md`.
+- The fetch script is saved in the project as `scripts/data_pipeline/fetch_pages.py` (plan, ingest, merge), with the run state in `scripts/data_pipeline/fetch_state/`. See `scripts/README.md`.
 
 ### 4. Freemium and trial: DONE (2026-11-20)
-- Script: `scripts/pricing_flags.py` (`report` = dry run to a TSV with the matched phrase per tool, `apply` = write to the CSV). Reads only the saved pricing pages (`data/websites-markdown/<UUID>_pricing.md`), no new fetches.
+- Script: `scripts/data_pipeline/pricing_flags.py` (`report` = dry run to a TSV with the matched phrase per tool, `apply` = write to the CSV). Reads only the saved pricing pages (`data/websites-markdown/<UUID>_pricing.md`), no new fetches.
 - Result: freemium Yes 84 / Unknown 212; trial Yes 80 / No 5 / Unknown 211. 95 tools have no pricing page, so they are `Unknown` for both.
 - Matching rules learned from spot checks (kept in the script):
   - `$0` only counts with a billing period (`/mo`, `per user`, `forever`) or right after "Free"; a bare `$0` appeared in sliders, add-ons and usage tables.
@@ -95,14 +95,14 @@ Totals (2026-12-02): 298 rows have a Company URL, 60 a Product URL, 205 a Pricin
 
 ### 4b. Categorization: DONE (2026-11-20)
 - Source of truth: `data/tool_categories.csv` (UUID, Tool Name, Main category, Tags), filled by Claude from the tool name, the chat category and the saved homepage. Edit by hand there.
-- `python3 -I scripts/categories.py check` validates it; `apply` copies the two columns into the working CSV (right after `Category`).
-- 26 main categories and about 150 allowed tags, listed in `scripts/categories.py`. Tags are joined by `; ` and start with the main category.
+- `python3 -I scripts/data_pipeline/categories.py check` validates it; `apply` copies the two columns into the working CSV (right after `Category`).
+- 26 main categories and about 150 allowed tags, listed in `scripts/data_pipeline/categories.py`. Tags are joined by `; ` and start with the main category.
 - Decisions: "Revenue operations" and "Marketing" were rejected as too wide and split (Lead routing & scheduling, Forecasting & pipeline; Email marketing & automation, Advertising, Websites & e-commerce, Content & social media). Features of a parent product take the parent's main category with an `AI agents` tag (HubSpot Breeze -> CRM, Claygent -> Lead generation).
 - Judgment calls worth a look: Alfa, Twain, Drift, Delphi.ai, Monaco, FindyMail, Airtop, axiom.ai, Salesforce Agentforce. Calltime, Cost, Growblocks and Sectorlens are based on the chat description only.
 
 ### 4c. Website: DONE (2026-11-20), live at https://gtme-tools.alexandre-3d6.workers.dev (behind a login)
 - Stack (free):
-  - `scripts/build_site.py` writes `site/data.json`.
+  - `scripts/website/build_site.py` writes `site/data.json`.
   - `site/` is a single static page: Tabulator 6.3.1 + Chart.js 4.4.7 from CDNs, no bundler.
   - A Cloudflare Worker with static assets (`wrangler.jsonc`) builds and hosts it. This was planned as Cloudflare Pages, but the dashboard now sends new sites to Workers. Cloudflare Access gates it with email one-time codes for an allow-list.
 - Why not the colleague's setup (GitHub Pages + Supabase login in the browser):
@@ -141,14 +141,14 @@ Totals (2026-12-02): 298 rows have a Company URL, 60 a Product URL, 205 a Pricin
 - URLs confirmed with WebSearch and Tavily. Homepage, product and pricing pages saved.
 - Freemium and trial are both `Unknown`: the pricing page mentions neither (Startup plan $15,000/year, the other plans are custom). Counts are now freemium Unknown 213 and trial Unknown 212; the other counts in step 4 haven't changed. CRM now has 18 tools and the "AI agents" tag 36.
 - Main category CRM. It can also run on top of Salesforce or HubSpot.
-- 2026-12-02, added with `/add-tool` / `scripts/add_tool.py` (step 4f), the first real run of it. Names follow the vendor's spelling, not the dump's ("FellowAI" is Fellow, "OtterAI" is Otter.ai):
+- 2026-12-02, added with `/add-tool` / `scripts/data_pipeline/add_tool.py` (step 4f), the first real run of it. Names follow the vendor's spelling, not the dump's ("FellowAI" is Fellow, "OtterAI" is Otter.ai):
   - **Waalaxy** (`75029499-d118-470a-8682-818f9d4253c1`): `waalaxy.com`, Sales engagement (LinkedIn automation, AI SDR, ...). Trial Yes (14 days), freemium Unknown. The official site only showed up in Tavily, not in WebSearch (review sites only), so `URL source` is `Tavily`.
   - **Fellow** (`983e8c27-9b93-4456-9aaa-7856021d810a`): `fellow.ai` (the older `fellow.app` still hosts the sign-up), Conversation intelligence. Freemium Yes, trial Unknown.
   - **Otter.ai** (`79a95a2f-1087-4076-b80a-cac8f28e97c8`): `otter.ai`, Conversation intelligence. The pricing page didn't appear in the search results, so the script took the link from the homepage. Freemium Yes, trial Unknown.
   - Otter's "Free forever" was split over two lines on its pricing page and was missed at first. `pricing_flags.py` now matches `free\s+forever` / `forever\s+free`; the report before and after differed only on Otter.
 - Counts now: 300 tools; freemium Yes 86 / Unknown 214; trial Yes 81 / No 5 / Unknown 214; 21 flagged for manual review; Conversation intelligence 13 tools, Sales engagement 25.
 - All 8 names in `data/tool_name_dump.md` are now in the dataset (HeyReach, Kickscale, Lightfield, Gainsight and Gong already were).
-- Aurasell was added with a one-off script, appending company batch 16 and pricing batch 13 by hand. Since 2026-12-02, use `/add-tool` or `scripts/add_tool.py` instead (step 4f, `documentation/adding-a-tool.md`).
+- Aurasell was added with a one-off script, appending company batch 16 and pricing batch 13 by hand. Since 2026-12-02, use `/add-tool` or `scripts/data_pipeline/add_tool.py` instead (step 4f, `documentation/adding-a-tool.md`).
 
 ### 4e. Documentation: DONE (2026-12-02)
 - `output/next_steps.md` moved to the project root as `NextSteps.md`. It stays the running log.
@@ -157,13 +157,13 @@ Totals (2026-12-02): 298 rows have a Company URL, 60 a Product URL, 205 a Pricin
   - `website.md`: how the page works and the rules for changing it.
   - `testing-the-site.md`: local preview and the browser test.
   - `deployment.md`: the Cloudflare hosting section moved out of `scripts/README.md`, plus how a deploy works.
-- New `scripts/site_test.mjs`: one browser test (headless Chrome, Node 22, no npm packages) replacing the throwaway test scripts used during the UI rework. 48 checks, all passing on 2026-12-02. Expected counts come from `data.json`.
+- New `scripts/website/site_test.mjs`: one browser test (headless Chrome, Node 22, no npm packages) replacing the throwaway test scripts used during the UI rework. 48 checks, all passing on 2026-12-02. Expected counts come from `data.json`.
 - Local preview port is now 1500 in all docs (was 8000).
 - The subtitle under the title (naming the two WhatsApp groups) was removed; the owner will write a new tagline.
 
 ### 4f. Simpler way to add tools by hand: DONE (2026-12-02)
-- `scripts/fetch_pages.py` is now safe to rerun: `plan` and `pricing_plan` only append batches for pages never planned (and `plan` still skips rows with a `Fetch check`, because 8 homepages were fetched in the pilot, before the plan files). `pricing_plan` never retries a tool that already had a pricing attempt. `ingest` refuses to overwrite a saved batch unless `FETCH_OVERWRITE=1`. A rerun of both plans on 2026-12-02 added nothing.
-- New `scripts/add_tool.py` (`add`, `next`, `ingest`, `finish`): the row in the three CSVs, the batches, the ingest (from a result file or a `request_id` in the session log), merge/apply/build and the safety checks. Tested end to end with a fake tool, then removed.
+- `scripts/data_pipeline/fetch_pages.py` is now safe to rerun: `plan` and `pricing_plan` only append batches for pages never planned (and `plan` still skips rows with a `Fetch check`, because 8 homepages were fetched in the pilot, before the plan files). `pricing_plan` never retries a tool that already had a pricing attempt. `ingest` refuses to overwrite a saved batch unless `FETCH_OVERWRITE=1`. A rerun of both plans on 2026-12-02 added nothing.
+- New `scripts/data_pipeline/add_tool.py` (`add`, `next`, `ingest`, `finish`): the row in the three CSVs, the batches, the ingest (from a result file or a `request_id` in the session log), merge/apply/build and the safety checks. Tested end to end with a fake tool, then removed.
 - New project skill `/add-tool` (`.claude/skills/add-tool/SKILL.md`) for the parts that need Claude: search, Tavily, categories, docs.
 - How-to: `documentation/adding-a-tool.md`.
 - First used on 2026-12-02 for Waalaxy, Fellow and Otter.ai (step 4d): the round took one `add` per tool, two fetches (the second for the pricing link found on Otter's homepage) and `finish`; all checks passed.
@@ -172,6 +172,12 @@ Totals (2026-12-02): 298 rows have a Company URL, 60 a Product URL, 205 a Pricin
 - A score out of 5 per tool, shown as five circles in a new table column (sortable) and in the row details with what's missing. Computed in `build_site.py` (`DATAPOINTS`); published as `score` and `missing` in `data.json`. Datapoints: website, pricing page, freemium known, trial known, chat description (Product URL left out on purpose).
 - Branched from `website-interface`, because it builds on the new table design.
 - Browser test: 52 checks, all passing.
+
+### 4h. Scripts in two folders (2026-12-02)
+- `scripts/data_pipeline/`: chat analysis, `fetch_pages.py` (+ `fetch_state/`), `pricing_flags.py`, `categories.py`, `add_tool.py`.
+- `scripts/website/`: `build_site.py`, `site_test.mjs`. `scripts/markserv/` stays where it is (docs viewer, not part of the data or the site).
+- Moved with `git mv`. Each script finds the project root from its own location; all paths in the docs, the `/add-tool` skill and `wrangler.jsonc` were updated. Checked: the chat analysis reproduces its CSVs byte for byte, the plans and the pricing report are unchanged, the browser test passes (52).
+- **The Cloudflare build command must be changed in the dashboard** to `python3 scripts/website/build_site.py` before the next push to `main`, or the deploy fails (the previous version then stays online).
 
 ### 5. Optional
 - Rows with no Product URL are mostly "homepage is the product". Take real product pages from the homepage fetch (step 3) rather than searching.
@@ -192,4 +198,4 @@ Totals (2026-12-02): 298 rows have a Company URL, 60 a Product URL, 205 a Pricin
 - Subagents share that cap, and several stopped partway when it ran out. Their unfinished rows were left unsearched, not recorded as failures.
 - Tavily search results are small when `include_domains` is used, so a batch of 12-14 parallel calls fits comfortably in one turn.
 - Scripts are in `scripts/` (see `scripts/README.md`): the chat analysis that builds the per-group CSVs and the page fetch. The URL enrichment and the duplicate merge were one-off steps and are not saved as scripts; the rules above are enough to recreate them.
-- Steps 1-4f are done; 4 tools were added by hand in 4d (use `/add-tool` for more). **In progress: rework of the website UI/UX and the analytics charts** (`site/`). The tabs are done (see 4c); the charts themselves haven't changed yet. Preview locally with `python3 -I scripts/build_site.py && python3 -m http.server -d site 1500`, test with `node scripts/site_test.mjs`. Pushing to `main` redeploys. After that: manual review of the `For manual review` rows and of the categories, then step 5 or the rest of `todo.md` (G2 ratings, LinkedIn URLs, locations).
+- Steps 1-4f are done; 4 tools were added by hand in 4d (use `/add-tool` for more). **In progress: rework of the website UI/UX and the analytics charts** (`site/`). The tabs are done (see 4c); the charts themselves haven't changed yet. Preview locally with `python3 -I scripts/website/build_site.py && python3 -m http.server -d site 1500`, test with `node scripts/website/site_test.mjs`. Pushing to `main` redeploys. After that: manual review of the `For manual review` rows and of the categories, then step 5 or the rest of `todo.md` (G2 ratings, LinkedIn URLs, locations).

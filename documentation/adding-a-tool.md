@@ -1,7 +1,7 @@
 # Adding a tool by hand
 
 Most tools come from the WhatsApp chats. Tools from anywhere else (for example `data/tool_name_dump.md`) are added
-by hand with `scripts/add_tool.py`.
+by hand with `scripts/data_pipeline/add_tool.py`.
 
 ## The quick way: ask Claude
 
@@ -27,7 +27,7 @@ the file work.
 | Step | Who | What |
 |---|---|---|
 | 1. Find the URLs | Claude | WebSearch, then a Tavily check on the vendor's domain. Only URLs that appeared in the results are used, never guessed ones. |
-| 2. Pick the category | Claude | One main category and some tags, from the fixed lists in `scripts/categories.py`. |
+| 2. Pick the category | Claude | One main category and some tags, from the fixed lists in `scripts/data_pipeline/categories.py`. |
 | 3. `add_tool.py add` | script | Checks that the name isn't already in the list and that the tags are allowed. Creates the UUID and adds the row, in alphabetical order, to the three CSVs. Plans the pages to fetch. |
 | 4. `add_tool.py next` | script | Prints the URLs still to fetch. |
 | 5. Fetch | Claude | `tavily_extract` on those URLs. |
@@ -38,12 +38,12 @@ the file work.
 ### Commands
 
 ```sh
-python3 -I scripts/add_tool.py add "Example Tool" --company https://example.com --pricing https://example.com/pricing \
+python3 -I scripts/data_pipeline/add_tool.py add "Example Tool" --company https://example.com --pricing https://example.com/pricing \
         --source "Claude WebSearch; Tavily" --main "Sales engagement" --tags "Sales engagement; LinkedIn automation"
-python3 -I scripts/add_tool.py next
-python3 -I scripts/add_tool.py ingest <result file or request_id>
-python3 -I scripts/add_tool.py finish
-node scripts/site_test.mjs
+python3 -I scripts/data_pipeline/add_tool.py next
+python3 -I scripts/data_pipeline/add_tool.py ingest <result file or request_id>
+python3 -I scripts/data_pipeline/add_tool.py finish
+node scripts/website/site_test.mjs
 ```
 
 Run `add` once per tool, then do `next` and `ingest` once for all of them together.
@@ -80,9 +80,9 @@ Run `add` once per tool, then do `next` and `ingest` once for all of them togeth
 All changes are in tracked files plus a few new ones, so git can undo them:
 
 ```sh
-git restore output/combined_tools_enriched.csv data/combined_tools.csv data/tool_categories.csv scripts/fetch_state/
-git clean -n data/websites-markdown scripts/fetch_state    # list the new files; repeat with -f to delete them
-python3 -I scripts/build_site.py
+git restore output/combined_tools_enriched.csv data/combined_tools.csv data/tool_categories.csv scripts/data_pipeline/fetch_state/
+git clean -n data/websites-markdown scripts/data_pipeline/fetch_state    # list the new files; repeat with -f to delete them
+python3 -I scripts/website/build_site.py
 ```
 
 ## Good to know
@@ -91,6 +91,6 @@ python3 -I scripts/build_site.py
   the chats. On the website, "Said in the chat" shows "—".
 - If a pricing page given with `--pricing` fails to fetch, it isn't retried another way. The tool ends up with
   freemium and trial `Unknown`, like other tools with no pricing page.
-- To change a category later, edit `data/tool_categories.csv`, then run `python3 -I scripts/categories.py apply`
-  and `python3 -I scripts/build_site.py`.
+- To change a category later, edit `data/tool_categories.csv`, then run `python3 -I scripts/data_pipeline/categories.py apply`
+  and `python3 -I scripts/website/build_site.py`.
 - Aurasell (2026-11-30) was added by hand, before this script existed. Its batches are company 16 and pricing 13.

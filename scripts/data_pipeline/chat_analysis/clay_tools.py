@@ -1,5 +1,5 @@
 from pathlib import Path
-ROOT=Path(__file__).resolve().parents[2]
+ROOT=Path(__file__).resolve().parents[3]
 import re, csv, sys
 txt=open(str(ROOT/'data/transcripts/WhatsApp_ClayClubBerlin_feed.txt'),encoding='utf-8').read()
 pat=re.compile(r'^‎?\[(\d{4}-\d{2}-\d{2}), ([^\]]+)\] (.*?): ', re.M)

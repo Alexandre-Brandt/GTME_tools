@@ -6,14 +6,14 @@ A single page that shows the tool list with search, filters and charts. It's onl
 
 | File | What it is |
 |---|---|
-| `scripts/build_site.py` | Turns `output/combined_tools_enriched.csv` into `site/data.json`. Stops with a message if a column is missing, a flag isn't `Yes` / `No` / `Unknown`, or a tool has no main category. |
+| `scripts/website/build_site.py` | Turns `output/combined_tools_enriched.csv` into `site/data.json`. Stops with a message if a column is missing, a flag isn't `Yes` / `No` / `Unknown`, or a tool has no main category. |
 | `site/data.json` | The data the page loads: `{built_at, count, tools: [...]}`. Generated, gitignored, never edited by hand. |
 | `site/index.html` | The page layout. A small inline script in `<head>` sets the theme and text size before the page is drawn, so nothing flashes. |
 | `site/app.js` | Loads `data.json` and runs everything: filters, URL hash, tabs, table, charts, theme and text size. |
 | `site/style.css` | All styling, including the light and dark colours (CSS variables at the top). |
 | `site/assets/` | Icons. `computer_1.png` (yellow) is the header icon and the browser tab icon. `computer_2.png` (beige) isn't used yet. |
 | `wrangler.jsonc` | Tells Cloudflare to serve `site/`. See [deployment.md](deployment.md). |
-| `scripts/site_test.mjs` | Browser test. See [testing-the-site.md](testing-the-site.md). |
+| `scripts/website/site_test.mjs` | Browser test. See [testing-the-site.md](testing-the-site.md). |
 
 There is no bundler and no npm install. Two libraries are loaded from CDNs at **pinned versions**, so a new release can't change the site without us choosing to:
 
@@ -100,4 +100,4 @@ Keys: `view` (left out for Tools, the default), `q`, `main`, `tags` (separated b
 - **Add a tab** by adding its name to `VIEWS` in `app.js` and a matching `tab-<name>` button and `panel-<name>` section in `index.html`.
 - **Add a published column** in `COLUMNS` in `build_site.py`, then use it in `app.js`. Never `Mentioned by`. If it's a datapoint worth counting, add it to `DATAPOINTS` too.
 - **Add a colour** as a CSS variable in both the light (`:root`) and dark (`:root[data-theme=dark]`) blocks.
-- Run `node scripts/site_test.mjs` after a change, and look at the screenshots after a visual change.
+- Run `node scripts/website/site_test.mjs` after a change, and look at the screenshots after a visual change.

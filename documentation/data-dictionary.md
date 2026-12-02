@@ -40,7 +40,7 @@ What each column and value means. The counts are from 2026-12-02 (300 tools). Ho
 | `Mentioned by` | **never** | Names of the people who mentioned the tool in the WhatsApp groups. **Private: must never be published**, not even behind the login. |
 | `For manual review` | `review` | Why the row needs a human look. Blank means nothing flagged. Several reasons are joined by `; `. Shown as ⚑ on the site. |
 
-Only `COLUMNS` in `scripts/build_site.py` decides what is published.
+Only `COLUMNS` in `scripts/website/build_site.py` decides what is published.
 
 ### Completeness score (website only)
 
@@ -69,9 +69,9 @@ These are rewritten every time their script runs, so a manual edit in the workin
 
 | Columns | Written by | Where to make a lasting change |
 |---|---|---|
-| `Has freemium`, `Has trial`, `For manual review` | `python3 -I scripts/pricing_flags.py apply` | `OVERRIDE` or `UNRESOLVED` in `scripts/pricing_flags.py` |
-| `Main category`, `Tags` | `python3 -I scripts/categories.py apply` | `data/tool_categories.csv` |
-| `Fetch check`, `Fetch check date`, `Pricing URL` | `python3 -I scripts/fetch_pages.py merge` | The fetch state in `scripts/fetch_state/` |
+| `Has freemium`, `Has trial`, `For manual review` | `python3 -I scripts/data_pipeline/pricing_flags.py apply` | `OVERRIDE` or `UNRESOLVED` in `scripts/data_pipeline/pricing_flags.py` |
+| `Main category`, `Tags` | `python3 -I scripts/data_pipeline/categories.py apply` | `data/tool_categories.csv` |
+| `Fetch check`, `Fetch check date`, `Pricing URL` | `python3 -I scripts/data_pipeline/fetch_pages.py merge` | The fetch state in `scripts/data_pipeline/fetch_state/` |
 
 ## Values
 
@@ -118,10 +118,10 @@ Filter on `Unknown` to find tools to check by hand. "Free for 14 days" counts as
 
 ### Categories and tags
 
-- The allowed values are the two lists at the top of `scripts/categories.py`: `MAIN_CATEGORIES` (26) and `TAGS` (about 150). A new tag must be added there before it's used.
+- The allowed values are the two lists at the top of `scripts/data_pipeline/categories.py`: `MAIN_CATEGORIES` (26) and `TAGS` (about 150). A new tag must be added there before it's used.
 - Very broad categories such as "Revenue operations" or "Marketing" are **not allowed**. They were split into narrower ones (Lead routing & scheduling, Forecasting & pipeline, Email marketing & automation, Advertising and so on).
 - A feature of a bigger product takes the parent's main category plus the `AI agents` tag (HubSpot Breeze → CRM, Claygent → Lead generation).
-- `python3 -I scripts/categories.py check` validates `data/tool_categories.csv`.
+- `python3 -I scripts/data_pipeline/categories.py check` validates `data/tool_categories.csv`.
 
 ## Saved web pages
 

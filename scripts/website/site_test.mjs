@@ -1,7 +1,7 @@
 // Browser test for the website in site/: opens it in headless Chrome and checks that it works.
 //
-//   python3 -I scripts/build_site.py      # site/data.json must exist first
-//   node scripts/site_test.mjs            # needs Node 22+ and Google Chrome; no npm packages
+//   python3 -I scripts/website/build_site.py      # site/data.json must exist first
+//   node scripts/website/site_test.mjs            # needs Node 22+ and Google Chrome; no npm packages
 //
 // It serves site/ itself on a free port (no need to start a server, no browser cache),
 // prints one line per check and exits with code 1 if any check fails.
@@ -17,7 +17,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve, extname, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const SITE = resolve(dirname(fileURLToPath(import.meta.url)), '../site');
+const SITE = resolve(dirname(fileURLToPath(import.meta.url)), '../../site');
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 // Columns build_site.py may publish (its COLUMNS allow-list). Anything else in data.json is a leak.
 const ALLOWED_KEYS = ['id', 'name', 'main', 'tags', 'chat_category', 'company_url', 'product_url', 'pricing_url', 'freemium', 'trial', 'review', 'score', 'missing'];
@@ -32,7 +32,7 @@ function check(name, ok, detail = '') {
 // ---------- data.json checks (no browser needed) ----------
 
 if (!existsSync(join(SITE, 'data.json'))) {
-  console.error('site/data.json is missing. Run python3 -I scripts/build_site.py first.');
+  console.error('site/data.json is missing. Run python3 -I scripts/website/build_site.py first.');
   process.exit(1);
 }
 const data = JSON.parse(readFileSync(join(SITE, 'data.json'), 'utf8'));

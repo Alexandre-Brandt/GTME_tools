@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Fetch company/product/pricing pages with Tavily extract and save them as markdown.
-Run from anywhere with: python3 -I scripts/fetch_pages.py <cmd> ...
+Run from anywhere with: python3 -I scripts/data_pipeline/fetch_pages.py <cmd> ...
 
 Commands
   plan                       add batches for company/product pages not planned yet -> plan_company.json
@@ -24,7 +24,7 @@ from pathlib import Path
 from urllib.parse import urljoin, urlparse
 
 HERE = Path(__file__).resolve().parent
-ROOT = str(HERE.parent)
+ROOT = str(HERE.parents[1])
 CSV = f'{ROOT}/output/combined_tools_enriched.csv'
 MD = f'{ROOT}/data/websites-markdown'
 ST = str(HERE / 'fetch_state')   # plans and per-batch status files

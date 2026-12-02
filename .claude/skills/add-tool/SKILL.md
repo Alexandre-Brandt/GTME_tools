@@ -1,6 +1,6 @@
 ---
 name: add-tool
-description: Add one or more GTM tools to the tools list by hand (tools not taken from the WhatsApp chats), e.g. "/add-tool Waalaxy, FellowAI". Finds and confirms the vendor URLs, picks the category and tags, fetches the pages, runs scripts/add_tool.py and checks the result. Use whenever the user asks to add a tool to the dataset.
+description: Add one or more GTM tools to the tools list by hand (tools not taken from the WhatsApp chats), e.g. "/add-tool Waalaxy, FellowAI". Finds and confirms the vendor URLs, picks the category and tags, fetches the pages, runs scripts/data_pipeline/add_tool.py and checks the result. Use whenever the user asks to add a tool to the dataset.
 ---
 
 # Add tools to the list
@@ -10,7 +10,7 @@ The full background is in `documentation/adding-a-tool.md`. Follow the project r
 
 ## 1. Check the names
 
-- Run `python3 -I scripts/add_tool.py add` only after the steps below, but first look for each name in
+- Run `python3 -I scripts/data_pipeline/add_tool.py add` only after the steps below, but first look for each name in
   `output/combined_tools_enriched.csv` (ignore case, spaces and punctuation). If a tool is already there, tell the
   user and skip it.
 - A name the user wrote with a space may be one word at the vendor ("Aura Sell" is Aurasell). Use the vendor's
@@ -37,7 +37,7 @@ Source for `--source`: `Claude WebSearch`, `Tavily`, or both joined by `; `. `--
 
 ## 3. Pick the category
 
-- `--main`: one value from `MAIN_CATEGORIES` in `scripts/categories.py`. Read the list, don't invent one.
+- `--main`: one value from `MAIN_CATEGORIES` in `scripts/data_pipeline/categories.py`. Read the list, don't invent one.
 - `--tags`: values from `TAGS` in the same file, joined by `; `, starting with the main category. Usually 3-8 tags.
 - Never "Revenue operations" or "Marketing". A feature of a bigger product takes the parent's main category plus
   `AI agents`.
@@ -46,14 +46,14 @@ Source for `--source`: `Claude WebSearch`, `Tavily`, or both joined by `; `. `--
 ## 4. Add, fetch, ingest
 
 ```sh
-python3 -I scripts/add_tool.py add "<Name>" --company <url> [--product <url>] [--pricing <url>] \
+python3 -I scripts/data_pipeline/add_tool.py add "<Name>" --company <url> [--product <url>] [--pricing <url>] \
         --source "Claude WebSearch; Tavily" --main "<Main category>" --tags "<Main category>; <tag>; ..."
 ```
 
 Run `add` once per tool, then:
 
 ```sh
-python3 -I scripts/add_tool.py next
+python3 -I scripts/data_pipeline/add_tool.py next
 ```
 
 It prints a JSON list of URLs. Call `tavily_extract` with exactly those URLs, `format: "markdown"`,
@@ -64,7 +64,7 @@ It prints a JSON list of URLs. Call `tavily_extract` with exactly those URLs, `f
   so nothing has to be copied by hand.
 
 ```sh
-python3 -I scripts/add_tool.py ingest <file or request_id>
+python3 -I scripts/data_pipeline/add_tool.py ingest <file or request_id>
 ```
 
 `ingest` says what's next. If it prints more URLs (pricing pages found on the homepages), fetch and ingest those
@@ -76,8 +76,8 @@ actually does, edit the row in `data/tool_categories.csv` (the source of truth f
 ## 5. Finish and check
 
 ```sh
-python3 -I scripts/add_tool.py finish
-node scripts/site_test.mjs
+python3 -I scripts/data_pipeline/add_tool.py finish
+node scripts/website/site_test.mjs
 ```
 
 `finish` runs merge, the freemium/trial detection, the categories and the site build, then checks that the three

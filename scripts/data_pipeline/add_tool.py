@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Add tools to the list by hand (tools that are not from the WhatsApp chats).
 
-  python3 -I scripts/add_tool.py add "<Tool Name>" --company <url> [--product <url>] [--pricing <url>] \\
+  python3 -I scripts/data_pipeline/add_tool.py add "<Tool Name>" --company <url> [--product <url>] [--pricing <url>] \\
           --source "Claude WebSearch; Tavily" --main "<Main category>" --tags "<Main category>; <tag>; ..."
-  python3 -I scripts/add_tool.py next               # the pages still to fetch, as one JSON list
-  python3 -I scripts/add_tool.py ingest <file|id>   # save the fetched pages (result file or tavily request_id)
-  python3 -I scripts/add_tool.py finish             # merge, apply, build the site, then check nothing else changed
+  python3 -I scripts/data_pipeline/add_tool.py next               # the pages still to fetch, as one JSON list
+  python3 -I scripts/data_pipeline/add_tool.py ingest <file|id>   # save the fetched pages (result file or tavily request_id)
+  python3 -I scripts/data_pipeline/add_tool.py finish             # merge, apply, build the site, then check nothing else changed
 
 The usual round for one or several tools:
   1. `add` once per tool (the URLs must come from search results, see NextSteps.md "Rules used").
@@ -32,7 +32,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parent
+ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))   # -I leaves the script folder out of the import path
 import categories     # noqa: E402  (MAIN_CATEGORIES, TAGS)
 import fetch_pages    # noqa: E402  (plans, ingest, merge)
@@ -117,7 +117,7 @@ def cmd_add(a):
         print(f'note: tags start with the main category: {SEP.join(tags)}')
     bad = [t for t in tags if t not in categories.TAGS]
     if bad:
-        sys.exit(f'Not added: unknown tag(s) {", ".join(bad)}. Use a tag from TAGS in scripts/categories.py, '
+        sys.exit(f'Not added: unknown tag(s) {", ".join(bad)}. Use a tag from TAGS in scripts/data_pipeline/categories.py, '
                  'or add it there first.')
     if len(set(tags)) != len(tags):
         sys.exit('Not added: a tag is listed twice.')
@@ -137,7 +137,7 @@ def cmd_add(a):
     fetch_pages.cmd_plan()
     if pricing:   # known pricing page: plan it now, so it can be fetched together with the homepage
         fetch_pages.save_plan('pricing', [{'uuid': uid, 'tool': name, 'kind': 'pricing', 'url': pricing, 'how': 'known'}])
-    print('\nWhen all tools are added, run: python3 -I scripts/add_tool.py next')
+    print('\nWhen all tools are added, run: python3 -I scripts/data_pipeline/add_tool.py next')
 
 
 # ---------- next / ingest ----------
@@ -164,7 +164,7 @@ def cmd_next(_=None):
                 sys.stdout = out
         todo = pending_batches()
     if not todo:
-        print('Everything is fetched. Run: python3 -I scripts/add_tool.py finish')
+        print('Everything is fetched. Run: python3 -I scripts/data_pipeline/add_tool.py finish')
         return
     urls = []
     for stage, b in todo:
@@ -174,7 +174,7 @@ def cmd_next(_=None):
     print('Batches to fetch: ' + ', '.join(f'{s} {b}' for s, b in todo))
     print('Fetch these with tavily_extract (format markdown, extract_depth basic), all in one call:')
     print(json.dumps(urls))
-    print('Then run: python3 -I scripts/add_tool.py ingest <result file, or the request_id of the result>')
+    print('Then run: python3 -I scripts/data_pipeline/add_tool.py ingest <result file, or the request_id of the result>')
 
 
 def from_session_log(request_id):
@@ -254,10 +254,10 @@ def cmd_finish(_=None):
     todo = pending_batches()
     if todo:
         sys.exit('Not finished: pages still to fetch (' + ', '.join(f'{s} {b}' for s, b in todo) + '). Run `next`.')
-    run('scripts/fetch_pages.py', 'merge')
-    run('scripts/pricing_flags.py', 'apply')
-    run('scripts/categories.py', 'apply')
-    run('scripts/build_site.py')
+    run('scripts/data_pipeline/fetch_pages.py', 'merge')
+    run('scripts/data_pipeline/pricing_flags.py', 'apply')
+    run('scripts/data_pipeline/categories.py', 'apply')
+    run('scripts/website/build_site.py')
 
     problems = []
     _, work = read(WORKING)
@@ -291,7 +291,7 @@ def cmd_finish(_=None):
         print('\nPROBLEMS:\n  ' + '\n  '.join(problems))
         sys.exit(1)
     print('\nAll checks passed. Next: update NextSteps.md (counts and a line per tool), run '
-          'node scripts/site_test.mjs, then commit.')
+          'node scripts/website/site_test.mjs, then commit.')
 
 
 def main():

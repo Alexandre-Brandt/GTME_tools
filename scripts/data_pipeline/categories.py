@@ -3,8 +3,8 @@
 The hand-maintained source is data/tool_categories.csv (UUID, Tool Name, Main category, Tags).
 Edit that file, then merge it into the working CSV:
 
-  python3 -I scripts/categories.py check    validate data/tool_categories.csv against the lists below
-  python3 -I scripts/categories.py apply    write "Main category" and "Tags" into output/combined_tools_enriched.csv
+  python3 -I scripts/data_pipeline/categories.py check    validate data/tool_categories.csv against the lists below
+  python3 -I scripts/data_pipeline/categories.py apply    write "Main category" and "Tags" into output/combined_tools_enriched.csv
 
 Tags are separated by "; " and start with the main category.
 A value that is not in the lists below is reported by `check`; add it to the list if it is wanted.
@@ -14,7 +14,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 CSV = ROOT / 'output/combined_tools_enriched.csv'
 SOURCE = ROOT / 'data/tool_categories.csv'
 SEP = '; '

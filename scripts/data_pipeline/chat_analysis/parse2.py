@@ -1,5 +1,5 @@
 from pathlib import Path
-ROOT=Path(__file__).resolve().parents[2]
+ROOT=Path(__file__).resolve().parents[3]
 import re, sys, collections
 txt=open(sys.argv[1],encoding='utf-8').read()
 groups=set(sys.argv[2:])

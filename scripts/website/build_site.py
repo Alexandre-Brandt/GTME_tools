@@ -1,6 +1,6 @@
 """Build the data file for the static website in site/.
 
-  python3 -I scripts/build_site.py
+  python3 -I scripts/website/build_site.py
 
 Reads output/combined_tools_enriched.csv and writes site/data.json with only the
 columns the site shows. "Mentioned by" (names of people from the WhatsApp groups)
@@ -15,7 +15,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 CSV = ROOT / 'output/combined_tools_enriched.csv'
 OUT = ROOT / 'site/data.json'
 

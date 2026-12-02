@@ -5,7 +5,7 @@ There are two ways to check the website before pushing: look at it yourself in a
 ## Local preview
 
 ```sh
-python3 -I scripts/build_site.py              # writes site/data.json from the working CSV
+python3 -I scripts/website/build_site.py              # writes site/data.json from the working CSV
 python3 -m http.server -d site 1500           # then open http://localhost:1500
 ```
 
@@ -16,8 +16,8 @@ python3 -m http.server -d site 1500           # then open http://localhost:1500
 ## Automatic browser test
 
 ```sh
-python3 -I scripts/build_site.py
-node scripts/site_test.mjs
+python3 -I scripts/website/build_site.py
+node scripts/website/site_test.mjs
 ```
 
 Needs **Node 22 or newer** and **Google Chrome**. There are no npm packages to install. The script:
@@ -29,7 +29,7 @@ Needs **Node 22 or newer** and **Google Chrome**. There are no npm packages to i
 
 The expected numbers (how many CRM tools, how many with freemium Unknown and so on) are worked out from `site/data.json`, so the test doesn't need updating when tools are added.
 
-If Chrome is not in `/Applications`, give its path: `CHROME="/path/to/Google Chrome" node scripts/site_test.mjs`.
+If Chrome is not in `/Applications`, give its path: `CHROME="/path/to/Google Chrome" node scripts/website/site_test.mjs`.
 
 ### What it checks
 
@@ -50,7 +50,7 @@ If Chrome is not in `/Applications`, give its path: `CHROME="/path/to/Google Chr
 
 - The failing line shows what was found in brackets, e.g. `FAIL  main category CRM -> 18  (17 of 297 tools)`.
 - Look at the screenshots, and open the local preview to try it by hand.
-- If you changed the page on purpose (for example renamed a button), update the check in `scripts/site_test.mjs`. Each check is one `check('what it tests', condition)` line, grouped by area as in the table above.
+- If you changed the page on purpose (for example renamed a button), update the check in `scripts/website/site_test.mjs`. Each check is one `check('what it tests', condition)` line, grouped by area as in the table above.
 
 ### Not covered
 
