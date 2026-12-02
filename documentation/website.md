@@ -70,10 +70,11 @@ Keys: `view` (left out for Tools, the default), `q`, `main`, `tags` (separated b
 
 ### Table (Tools tab)
 
-- Columns: Tool (links to the company website), Main category, Tags, Freemium, Trial, Pricing link. Sorted by name; click a column header to sort by it.
+- Columns: Tool (links to the company website), Main category, Tags, Freemium, Trial, Completeness, Pricing link. Sorted by name; click a column header to sort by it.
+- **Completeness**: five circles showing how many datapoints we have for the tool (full, half or empty; see [data-dictionary.md](data-dictionary.md#completeness-score-website-only)). Hover for the score and what's missing. Clicking the header sorts the most complete first.
 - **⚑** next to a name means the tool needs a manual review. Hover over it to see why. The reasons are explained in [data-dictionary.md](data-dictionary.md).
-- **Click a row** to open its details: what was said in the chat, the website, product and pricing pages, all tags and the review note. Click again to close.
-- On narrow screens, less important columns are hidden (Pricing first, then Tags).
+- **Click a row** to open its details: what was said in the chat, the website, product and pricing pages, all tags, the completeness score with what's missing, and the review note. Click again to close.
+- On narrow screens, less important columns are hidden (Pricing first, then Tags and Completeness).
 
 ### Charts (Analytics tab)
 
@@ -97,6 +98,6 @@ Keys: `view` (left out for Tools, the default), `q`, `main`, `tags` (separated b
 
 - **Hidden tabs can't be measured.** The table and the charts are drawn in a hidden panel when the other tab is open, so `render()` in `app.js` resizes them when their tab opens. Keep this if you add a tab or a chart.
 - **Add a tab** by adding its name to `VIEWS` in `app.js` and a matching `tab-<name>` button and `panel-<name>` section in `index.html`.
-- **Add a published column** in `COLUMNS` in `build_site.py`, then use it in `app.js`. Never `Mentioned by`.
+- **Add a published column** in `COLUMNS` in `build_site.py`, then use it in `app.js`. Never `Mentioned by`. If it's a datapoint worth counting, add it to `DATAPOINTS` too.
 - **Add a colour** as a CSS variable in both the light (`:root`) and dark (`:root[data-theme=dark]`) blocks.
 - Run `node scripts/site_test.mjs` after a change, and look at the screenshots after a visual change.

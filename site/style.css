@@ -225,6 +225,12 @@ figcaption { display: flex; justify-content: space-between; align-items: baselin
 .pill.Yes { background: var(--yes-bg); color: var(--yes-text); }
 .pill.No { background: var(--no-bg); color: var(--no-text); }
 .pill.Unknown { background: var(--unk-bg); color: var(--unk-text); }
+/* Completeness: five small circles. Half = left half filled. */
+.score { display: inline-flex; gap: 0.25rem; vertical-align: middle; }
+.dot { width: 0.6rem; height: 0.6rem; border-radius: 50%; border: 1px solid var(--accent); box-sizing: border-box; }
+.dot.full { background: var(--accent); }
+.dot.half { background: linear-gradient(90deg, var(--accent) 50%, transparent 50%); }
+.dot.empty { border-color: var(--neutral); }
 
 .details {
   display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 16px;

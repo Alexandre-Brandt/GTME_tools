@@ -35,9 +35,10 @@ If Chrome is not in `/Applications`, give its path: `CHROME="/path/to/Google Chr
 
 | Area | Checks |
 |---|---|
-| Data | `data.json` holds only the published columns (no `Mentioned by`), and its count is right. |
+| Data | `data.json` holds only the published columns (no `Mentioned by`), its count is right, and every tool has a completeness score from 0 to 5. |
 | First load | Opens on the Tools tab, shows every tool, the footer has the count and build date, the header and tab icons load, the ⚑ flag is on every tool that needs manual review. |
 | Filters | Search, main category, tags, freemium, "Needs manual review", Reset. Filters are written to the URL hash and restored from it. Invalid hash values are ignored. A search with no match shows "0 of N" and the empty message. |
+| Completeness | Every row shows five circles, the filled circles match the scores, and sorting by the column puts the complete tools first. |
 | Row details | Clicking a row opens and closes its details. |
 | Tabs | The Analytics tab opens, is kept in the hash and survives a reload. Filters apply to both tabs. Reset keeps the open tab. Clicking a chart bar sets that filter. Arrow keys move between tabs. |
 | Theme | Follows the system setting, the button switches and saves the choice, the saved choice wins after a reload, a broken saved value falls back to the system. |

@@ -42,6 +42,27 @@ What each column and value means. The counts are from 2026-12-02 (300 tools). Ho
 
 Only `COLUMNS` in `scripts/build_site.py` decides what is published.
 
+### Completeness score (website only)
+
+`build_site.py` also adds two fields to `data.json`, computed from the row (they're not CSV columns):
+
+| JSON field | Meaning |
+|---|---|
+| `score` | How many of the datapoints the tool has, scaled to 5 and rounded to the nearest half (0, 0.5 … 5). Shown as five circles. |
+| `missing` | The labels of the datapoints it doesn't have. |
+
+The datapoints are listed in `DATAPOINTS` in `build_site.py`:
+
+| Datapoint | Counts as present when | Tools that have it (2026-12-02) |
+|---|---|---|
+| Website | `Company URL` is filled | 298 |
+| Pricing page | `Pricing URL` is filled | 205 |
+| Freemium known | `Has freemium` is `Yes` or `No` | 86 |
+| Trial known | `Has trial` is `Yes` or `No` | 86 |
+| Chat description | `Category` is filled | 280 |
+
+`Product URL` doesn't count, because a blank one usually means the homepage is the product. With 5 datapoints every score is a whole number (29 tools at 5/5, 104 at 4, 69 at 3, 90 at 2, 7 at 1, 1 at 0). Half circles appear once the number of datapoints isn't 5, for example when G2 ratings or LinkedIn URLs are added.
+
 ### Generated columns: don't edit by hand
 
 These are rewritten every time their script runs, so a manual edit in the working CSV is lost:
