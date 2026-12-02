@@ -1,12 +1,15 @@
-// GTM tools site: loads data.json, then drives the filters, the three charts and the table.
+// GTM tools site: loads data.json, then drives the filters and the two tabs:
+// Tools (the table) and Analytics (three charts). The filters apply to both tabs.
 // No build step. Tabulator and Chart.js come from CDNs (see index.html).
 'use strict';
 
 const FLAGS = ['Yes', 'No', 'Unknown'];
+const VIEWS = ['tools', 'analytics'];   // the tabs; the first one is the default
 const EMPTY = { q: '', main: '', tags: [], freemium: '', trial: '', review: false };
 
 let tools = [];
-let state = { ...EMPTY, tags: [] };
+let state = { ...EMPTY, tags: [], view: VIEWS[0] };   // `view` is not in EMPTY, so Reset keeps the open tab
+let shownView = null;
 let table, charts = {};
 let categoryOrder = [];   // fixed bar order (by total count), so bars never jump around when filtering
 let tagOrder = [];        // tag picker order (by total count)
@@ -65,6 +68,7 @@ function setState(patch) {
 
 function writeHash() {
   const p = new URLSearchParams();
+  if (state.view !== VIEWS[0]) p.set('view', state.view);
   if (state.q) p.set('q', state.q);
   if (state.main) p.set('main', state.main);
   if (state.tags.length) p.set('tags', state.tags.join('|'));
@@ -80,6 +84,7 @@ function readHash() {
   const p = new URLSearchParams(location.hash.slice(1));
   const oneOf = (v, list) => (list.includes(v) ? v : '');
   return {
+    view: oneOf(p.get('view') || '', VIEWS) || VIEWS[0],
     q: p.get('q') || '',
     main: oneOf(p.get('main') || '', categoryOrder),
     tags: (p.get('tags') || '').split('|').filter((t) => tagOrder.includes(t)),
@@ -167,6 +172,86 @@ function renderChips() {
   $('chips').replaceChildren(...chips);
 }
 
+// ---------- theme ----------
+
+// The first theme is set by the inline script in index.html. This handles changes after that.
+function setTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  if (!charts.main) return;       // data not loaded yet
+  applyChartTheme();              // the charts are drawn on canvas, so they need a redraw in the new colors
+  renderCharts();
+}
+
+function setupTheme() {
+  const saved = () => { try { return localStorage.getItem('theme'); } catch { return null; } };
+  $('theme-button').addEventListener('click', () => {
+    const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('theme', theme); } catch { /* storage blocked: the choice lasts until reload */ }
+    setTheme(theme);
+  });
+  // Follow the system setting until the visitor picks a theme.
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+    if (!['light', 'dark'].includes(saved())) setTheme(e.matches ? 'dark' : 'light');
+  });
+}
+
+// ---------- text size ----------
+
+// How much bigger or smaller the text is than at size M (style.css sets the root font size).
+const textScale = () => parseFloat(getComputedStyle(document.documentElement).fontSize) / 16;
+
+// Like the theme, the first size is set by the inline script in index.html.
+function setupTextSize() {
+  const root = document.documentElement;
+  const buttons = [...$('size-picker').querySelectorAll('button')];
+  const sync = () => buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setSize === root.dataset.size)));
+  sync();
+  for (const b of buttons) b.addEventListener('click', () => {
+    const size = b.dataset.setSize;
+    if (size === root.dataset.size) return;
+    try { localStorage.setItem('size', size); } catch { /* storage blocked: the choice lasts until reload */ }
+    root.dataset.size = size;
+    sync();
+    if (charts.main) { applyChartTheme(); renderCharts(); }
+    if (shownView === 'tools') table.redraw(true);   // measure the rows again (a hidden table is redrawn when its tab opens)
+  });
+}
+
+// ---------- tabs ----------
+
+function setupTabs() {
+  const tabs = VIEWS.map((v) => $(`tab-${v}`));
+  const open = (view) => {
+    if (view === state.view) return;
+    setState({ view });
+    window.scrollTo(0, 0);
+  };
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => open(tab.dataset.view));
+    tab.addEventListener('keydown', (e) => {
+      const to = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: tabs.length - 1 }[e.key];
+      if (to === undefined) return;
+      e.preventDefault();
+      const next = tabs[(to + tabs.length) % tabs.length];
+      next.focus();
+      open(next.dataset.view);
+    });
+  });
+}
+
+// Returns true when the open tab changed.
+function showView() {
+  if (state.view === shownView) return false;
+  shownView = state.view;
+  for (const v of VIEWS) {
+    const on = v === shownView;
+    $(`panel-${v}`).hidden = !on;
+    $(`tab-${v}`).setAttribute('aria-selected', String(on));
+    $(`tab-${v}`).tabIndex = on ? 0 : -1;
+  }
+  return true;
+}
+
 // ---------- charts ----------
 
 // Draws the count just past the end of each bar (Chart.js has no built-in data labels).
@@ -176,7 +261,7 @@ const valueLabels = {
     const { ctx } = chart;
     const data = chart.data.datasets[0].data;
     ctx.save();
-    ctx.font = '12px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+    ctx.font = `${12 * textScale()}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
     ctx.fillStyle = css('--text-2');
     ctx.textBaseline = 'middle';
     chart.getDatasetMeta(0).data.forEach((bar, i) => {
@@ -205,7 +290,18 @@ function barChart(canvas, labels, onPick) {
       },
       scales: {
         x: { beginAtZero: true, ticks: { precision: 0 }, border: { display: false } },
-        y: { grid: { display: false }, ticks: { autoSkip: false }, border: { display: false } },
+        y: {
+          grid: { display: false }, ticks: { autoSkip: false }, border: { display: false },
+          // Chart.js limits the label area on narrow screens and cuts off long names. Make room for the longest one.
+          afterFit: (axis) => {
+            const { ctx } = axis;
+            ctx.save();
+            ctx.font = `${12 * textScale()}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+            const longest = Math.max(...labels.map((l) => ctx.measureText(l).width));
+            ctx.restore();
+            axis.width = Math.max(axis.width, Math.ceil(longest) + 12);
+          },
+        },
       },
       onClick: (evt, elements) => { if (elements.length) onPick(labels[elements[0].index]); },
       onHover: (evt, elements) => { evt.native.target.style.cursor = elements.length ? 'pointer' : 'default'; },
@@ -215,18 +311,24 @@ function barChart(canvas, labels, onPick) {
 }
 
 function setupCharts() {
-  $('main-box').style.height = `${categoryOrder.length * 24 + 40}px`;
+  $('main-box').style.height = `${(categoryOrder.length * 24 + 40) / 16}rem`;
   charts.main = barChart($('chart-main'), categoryOrder, (v) => setState({ main: state.main === v ? '' : v }));
   charts.freemium = barChart($('chart-freemium'), FLAGS, (v) => setState({ freemium: state.freemium === v ? '' : v }));
   charts.trial = barChart($('chart-trial'), FLAGS, (v) => setState({ trial: state.trial === v ? '' : v }));
   applyChartTheme();
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { applyChartTheme(); renderCharts(); });
 }
 
+// Colors and text size. Both come from style.css.
 function applyChartTheme() {
+  const scale = textScale(), font = { size: 12 * scale };
   Chart.defaults.color = css('--text-2');
   Chart.defaults.font.family = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
   for (const chart of Object.values(charts)) {
+    chart.options.layout.padding = { right: 28 * scale };   // room for the value labels
+    chart.options.scales.x.ticks.font = font;
+    chart.options.scales.y.ticks.font = font;
+    chart.options.plugins.tooltip.titleFont = { ...font, weight: 'bold' };
+    chart.options.plugins.tooltip.bodyFont = font;
     chart.options.scales.x.grid.color = css('--grid');
     chart.options.scales.x.ticks.color = css('--text-3');
     chart.options.scales.y.ticks.color = css('--text-2');
@@ -298,12 +400,12 @@ function setupTable() {
     initialSort: [{ column: 'name', dir: 'asc' }],
     columns: [
       { title: 'Tool', field: 'name', formatter: nameCell, minWidth: 160, widthGrow: 2, responsive: 0, sorter: 'string' },
-      { title: 'Main category', field: 'main', minWidth: 150, widthGrow: 2, responsive: 1 },
+      { title: 'Main category', field: 'main', minWidth: 155, widthGrow: 2, responsive: 1 },
       { title: 'Tags', field: 'tags', formatter: tagsCell, headerSort: false, minWidth: 200, widthGrow: 4, responsive: 3 },
-      { title: 'Freemium', field: 'freemium', formatter: pill, width: 110, hozAlign: 'center', headerHozAlign: 'center', responsive: 2 },
-      { title: 'Trial', field: 'trial', formatter: pill, width: 110, hozAlign: 'center', headerHozAlign: 'center', responsive: 2 },
+      { title: 'Freemium', field: 'freemium', formatter: pill, width: 125, hozAlign: 'center', headerHozAlign: 'center', responsive: 2 },
+      { title: 'Trial', field: 'trial', formatter: pill, width: 125, hozAlign: 'center', headerHozAlign: 'center', responsive: 2 },
       {
-        title: 'Pricing', field: 'pricing_url', headerSort: false, width: 90, responsive: 4,
+        title: 'Pricing', field: 'pricing_url', headerSort: false, width: 105, responsive: 4,
         formatter: (cell) => link(cell.getValue(), 'Pricing ↗') || '',
       },
     ],
@@ -326,16 +428,22 @@ function setupTable() {
 
 function render() {
   writeHash();
+  const viewChanged = showView();
   syncControls();
   renderChips();
   if (!$('tag-panel').hidden) renderTagList();
   renderCharts();
   table.setFilter((data) => matches(data, state));
+  // Sizes can't be measured while a tab is hidden, so measure again when it opens.
+  if (viewChanged && state.view === 'analytics') for (const chart of Object.values(charts)) chart.resize();
+  if (viewChanged && state.view === 'tools') table.redraw(true);
   const n = tools.filter((t) => matches(t, state)).length;
   $('count').textContent = n === tools.length ? `${n} tools` : `${n} of ${tools.length} tools`;
 }
 
 async function main() {
+  setupTheme();
+  setupTextSize();
   let data;
   try {
     const res = await fetch('data.json', { cache: 'no-cache' });
@@ -353,6 +461,7 @@ async function main() {
   tagOrder = byCount(countBy(tools, 'tags'));
 
   setupControls();
+  setupTabs();
   setupCharts();
   await setupTable();
   state = readHash();

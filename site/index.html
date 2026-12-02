@@ -5,7 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <title>GTM tools</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect x='1' y='9' width='3' height='6' rx='1' fill='%232a78d6'/><rect x='6.5' y='5' width='3' height='10' rx='1' fill='%232a78d6'/><rect x='12' y='1' width='3' height='14' rx='1' fill='%232a78d6'/></svg>">
+  <link rel="icon" type="image/png" href="assets/computer_1.png">
+  <!-- Set the theme and text size before the page is drawn, so nothing flashes or jumps.
+       Saved choices (header buttons) win; otherwise use the system theme and size M. -->
+  <script>
+    (() => {
+      let saved = null, size = null;
+      try { saved = localStorage.getItem('theme'); size = localStorage.getItem('size'); } catch {}
+      document.documentElement.dataset.size = ['S', 'M', 'L'].includes(size) ? size : 'M';
+      const system = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = saved === 'dark' || saved === 'light' ? saved : system;
+    })();
+  </script>
   <!-- Libraries are pinned to exact versions so a new release can't change the site. -->
   <link rel="stylesheet" href="https://unpkg.com/tabulator-tables@6.3.1/dist/css/tabulator_simple.min.css">
   <link rel="stylesheet" href="style.css">
@@ -15,14 +26,30 @@
 </head>
 <body>
   <header class="page-header">
-    <div>
-      <h1>GTM tools</h1>
-      <p class="muted">Tools mentioned in the Berlin RevOps Chapter and Clay Club Berlin WhatsApp groups.</p>
+    <div class="brand">
+      <!-- alt is empty because the icon is decorative: the title next to it says the same -->
+      <img src="assets/computer_1.png" alt="" width="48" height="48">
+      <div>
+        <h1>GTM tools</h1>
+      </div>
     </div>
-    <p class="muted small" id="built"></p>
+    <div class="header-controls">
+    <div class="size-picker" id="size-picker" role="group" aria-label="Text size">
+      <button type="button" data-set-size="S" aria-label="S: small text" title="Small text">S</button>
+      <button type="button" data-set-size="M" aria-label="M: medium text" title="Medium text">M</button>
+      <button type="button" data-set-size="L" aria-label="L: large text" title="Large text">L</button>
+    </div>
+    <!-- Shows the mode you would switch to (style.css hides the other label) -->
+    <button type="button" class="theme-button" id="theme-button">
+      <span class="to-dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>Dark mode</span>
+      <span class="to-light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Light mode</span>
+    </button>
+    </div>
   </header>
 
   <main>
+    <!-- Shared by both tabs: filters, active filter chips, tabs and the tool count -->
+    <div class="toolbar">
     <section class="filters" aria-label="Filters">
       <input type="search" id="q" placeholder="Search name, tag or description" aria-label="Search">
       <select id="main" aria-label="Main category"><option value="">All categories</option></select>
@@ -49,6 +76,16 @@
 
     <div class="chips" id="chips" aria-live="polite"></div>
 
+    <div class="tab-bar">
+      <div class="tabs" role="tablist" aria-label="Views">
+        <button type="button" role="tab" id="tab-tools" data-view="tools" aria-controls="panel-tools" aria-selected="true">Tools</button>
+        <button type="button" role="tab" id="tab-analytics" data-view="analytics" aria-controls="panel-analytics" aria-selected="false" tabindex="-1">Analytics</button>
+      </div>
+      <strong id="count" aria-live="polite">Loading…</strong>
+    </div>
+    </div>
+
+    <div role="tabpanel" id="panel-analytics" aria-labelledby="tab-analytics" hidden>
     <section class="charts" aria-label="Charts">
       <figure class="card chart-main">
         <figcaption><strong>Tools per main category</strong><span class="muted small">Click a bar to filter</span></figcaption>
@@ -66,14 +103,18 @@
         <p class="muted small note">"Unknown" means the pricing page doesn't say, or there is no pricing page.</p>
       </div>
     </section>
+    </div>
 
+    <div role="tabpanel" id="panel-tools" aria-labelledby="tab-tools">
     <section class="card table-card" aria-label="Tools">
       <div class="table-head">
-        <strong id="count">Loading…</strong>
         <span class="muted small">Click a row for details</span>
       </div>
       <div id="table"></div>
     </section>
+    </div>
   </main>
+
+  <footer class="page-footer muted small" id="built"></footer>
 </body>
 </html>
