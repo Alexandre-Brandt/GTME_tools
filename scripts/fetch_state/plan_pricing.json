@@ -1994,6 +1994,27 @@
 "kind": "pricing",
 "url": "https://www.aurasell.ai/pricing",
 "how": "known"
+},
+{
+"uuid": "75029499-d118-470a-8682-818f9d4253c1",
+"tool": "Waalaxy",
+"kind": "pricing",
+"url": "https://www.waalaxy.com/pricing",
+"how": "known"
+},
+{
+"uuid": "983e8c27-9b93-4456-9aaa-7856021d810a",
+"tool": "Fellow",
+"kind": "pricing",
+"url": "https://fellow.ai/pricing",
+"how": "known"
+},
+{
+"uuid": "79a95a2f-1087-4076-b80a-cac8f28e97c8",
+"tool": "Otter.ai",
+"kind": "pricing",
+"url": "https://otter.ai/pricing",
+"how": "guess"
 }
 ],
 "batches": [
@@ -2309,6 +2330,15 @@
 ],
 [
 284
+],
+[
+285
+],
+[
+286
+],
+[
+287
 ]
 ]
 }

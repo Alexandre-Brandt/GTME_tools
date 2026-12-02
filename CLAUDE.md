@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this project is
 
-A data project, not an app. It builds a list of GTM / sales tools (297 rows) mentioned in two Berlin WhatsApp groups (BerlinRevOpsChapter, ClayClubBerlin), plus tools added by hand from `data/tool_name_dump.md` (so far only Aurasell), then enriches each tool with URLs, saved web pages, freemium/trial flags and categories. The original brief is `request/Request.md`; the roadmap is `todo.md`.
+A data project, not an app. It builds a list of GTM / sales tools (300 rows) mentioned in two Berlin WhatsApp groups (BerlinRevOpsChapter, ClayClubBerlin), plus tools added by hand from `data/tool_name_dump.md` (Aurasell, Waalaxy, Fellow, Otter.ai; use `/add-tool` to add more), then enriches each tool with URLs, saved web pages, freemium/trial flags and categories. The original brief is `request/Request.md`; the roadmap is `todo.md`.
 
 **Read `NextSteps.md` before doing any data work.** It is the running log of what was done, the decisions made (and why), the open issues and the rules a later session must follow to stay consistent. Update it (and its "Last updated" line) after each step.
 
@@ -18,12 +18,13 @@ python3 -I scripts/pricing_flags.py apply            # write Has freemium / Has 
 python3 -I scripts/categories.py check               # validate data/tool_categories.csv
 python3 -I scripts/categories.py apply               # copy Main category / Tags into the working CSV
 python3 -I scripts/fetch_pages.py status             # page-fetch state (full workflow in scripts/README.md)
+python3 -I scripts/add_tool.py add|next|ingest|finish # add a tool by hand (or /add-tool, documentation/adding-a-tool.md)
 python3 -I scripts/build_site.py                     # website data: site/data.json
 python3 -m http.server -d site 1500                  # preview at http://localhost:1500
 node scripts/site_test.mjs                           # browser test of the site (after build_site.py)
 ```
 
-`scripts/README.md` documents every script. `documentation/` has the reference pages: `data-dictionary.md` (columns and values), `website.md`, `testing-the-site.md` and `deployment.md`. Update them when the behaviour they describe changes. To read them in a browser: `markserv .` from the project root (setup in `scripts/markserv/README.md`).
+`scripts/README.md` documents every script. `documentation/` has the reference pages: `data-dictionary.md` (columns and values), `adding-a-tool.md`, `website.md`, `testing-the-site.md` and `deployment.md`. Update them when the behaviour they describe changes. To read them in a browser: `markserv .` from the project root (setup in `scripts/markserv/README.md`).
 
 ## Data flow
 
