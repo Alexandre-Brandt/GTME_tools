@@ -2063,6 +2063,18 @@
 "tool": "Zuora (written 'Zoura')",
 "kind": "company",
 "url": "https://zuora.com"
+},
+{
+"uuid": "9aa7334f-a894-479a-a8ab-c53b089e94e4",
+"tool": "Aurasell",
+"kind": "company",
+"url": "https://aurasell.ai"
+},
+{
+"uuid": "9aa7334f-a894-479a-a8ab-c53b089e94e4",
+"tool": "Aurasell",
+"kind": "product",
+"url": "https://www.aurasell.ai/ai-crm-and-gtm"
 }
 ],
 "batches": [
@@ -2441,6 +2453,10 @@
 341,
 342,
 343
+],
+[
+344,
+345
 ]
 ]
 }
