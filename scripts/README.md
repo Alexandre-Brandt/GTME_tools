@@ -69,7 +69,7 @@ python3 -I scripts/data_pipeline/pricing_flags.py apply            # write the t
 ```
 
 - Safe to rerun: `apply` recomputes the three columns from the pages every time, so **manual edits to those columns are overwritten**. Put lasting corrections in `OVERRIDE` (or `UNRESOLVED`) inside the script.
-- The matching rules and why they are the way they are: `NextSteps.md`, step 4.
+- The matching rules and why they are the way they are: `documentation/data-pipeline.md`, "Freemium and trial detection".
 
 ## categories.py (main category and tags)
 
@@ -107,5 +107,5 @@ Styling patch for [markserv](https://github.com/markserv/markserv). Run `markser
 
 # Not saved on purpose
 
-- The WebSearch/Tavily URL enrichment, the Tavily clean-ups and the 10-pair duplicate merge were done as one-off steps in the session and are not scripts. What was decided and why is in `NextSteps.md`.
+- The WebSearch/Tavily URL enrichment, the Tavily clean-ups and the 10-pair duplicate merge were done as one-off steps in the session and are not scripts. How they were done is in `documentation/data-pipeline.md`; the decisions about individual tools in `documentation/data-decisions.md`.
 - `tools.py` (an early RevOps list superseded by `revops_tools.py`) and the old pilot helpers `apply.py` and `merge.py` (they point at files that no longer exist).

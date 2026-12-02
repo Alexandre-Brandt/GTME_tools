@@ -8,7 +8,7 @@
   python3 -I scripts/data_pipeline/add_tool.py finish             # merge, apply, build the site, then check nothing else changed
 
 The usual round for one or several tools:
-  1. `add` once per tool (the URLs must come from search results, see NextSteps.md "Rules used").
+  1. `add` once per tool (the URLs must come from search results, see documentation/conventions.md).
   2. `next` prints the URLs to fetch. Fetch them with tavily_extract (markdown, basic depth) in one call.
   3. `ingest` the result. It saves the pages, plans the pricing pages that weren't known yet, and says what's next.
      Repeat 2-3 until `next` says everything is fetched.
@@ -290,7 +290,7 @@ def cmd_finish(_=None):
     if problems:
         print('\nPROBLEMS:\n  ' + '\n  '.join(problems))
         sys.exit(1)
-    print('\nAll checks passed. Next: update NextSteps.md (counts and a line per tool), run '
+    print('\nAll checks passed. Next: add the tools to documentation/data-decisions.md, update the counts in NextSteps.md, run '
           'node scripts/website/site_test.mjs, then commit.')
 
 

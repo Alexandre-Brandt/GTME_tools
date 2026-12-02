@@ -6,7 +6,7 @@ description: Add one or more GTM tools to the tools list by hand (tools not take
 # Add tools to the list
 
 The user gives one or more tool names (as arguments, or in their message). Add each one with the procedure below.
-The full background is in `documentation/adding-a-tool.md`. Follow the project rules in `CLAUDE.md`.
+The full background is in `documentation/adding-a-tool.md`. Follow the project rules in `CLAUDE.md` and the search rules in `documentation/conventions.md`.
 
 ## 1. Check the names
 
@@ -85,8 +85,10 @@ CSVs still have the same UUIDs and that no other tool's row changed. If it repor
 
 ## 6. Update the docs
 
-- `NextSteps.md`: in step 4d, add a line per tool (name, UUID, main category, freemium/trial, anything unusual),
-  update the counts in that step and the "Last updated" line.
+- `documentation/data-decisions.md`, "Tools added by hand": add a row per tool (name, date, UUID, domain, main
+  category, freemium/trial, anything unusual such as the source or a name change).
+- `NextSteps.md`: update the counts in "Current status", the line in step 4d and the "Last updated" line.
+- `documentation/data-dictionary.md` and `README.md`: the tool count and the counts that changed.
 - `CLAUDE.md`: the tool count and the list of tools added by hand.
 - If a tool came from `data/tool_name_dump.md`, say which names from that file are still not added.
 

@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 A data project, not an app. It builds a list of GTM / sales tools (300 rows) mentioned in two Berlin WhatsApp groups (BerlinRevOpsChapter, ClayClubBerlin), plus tools added by hand from `data/tool_name_dump.md` (Aurasell, Waalaxy, Fellow, Otter.ai; use `/add-tool` to add more), then enriches each tool with URLs, saved web pages, freemium/trial flags and categories. The original brief is `request/Request.md`; the roadmap is `todo.md`.
 
-**Read `NextSteps.md` before doing any data work.** It is the running log of what was done, the decisions made (and why), the open issues and the rules a later session must follow to stay consistent. Update it (and its "Last updated" line) after each step.
+**Before doing any data work, read `NextSteps.md`** (status, open tasks, short log of the steps) **and `documentation/conventions.md`** (the rules a later session must follow to stay consistent). Decisions about individual tools are in `documentation/data-decisions.md`, how each step works in `documentation/data-pipeline.md`. After each step: tick or add tasks in `NextSteps.md` and update its "Last updated" line, record per-tool decisions in `data-decisions.md`, and keep the reference pages in sync. `README.md` is the project overview.
 
 ## Commands
 
@@ -24,13 +24,13 @@ python3 -m http.server -d site 1500                  # preview at http://localho
 node scripts/website/site_test.mjs                           # browser test of the site (after build_site.py)
 ```
 
-`scripts/README.md` documents every script. `documentation/` has the reference pages: `data-dictionary.md` (columns and values), `adding-a-tool.md`, `website.md`, `testing-the-site.md` and `deployment.md`. Update them when the behaviour they describe changes. To read them in a browser: `markserv .` from the project root (setup in `scripts/markserv/README.md`).
+`scripts/README.md` documents every script. `README.md` is the project overview. `documentation/` has the reference pages: `data-dictionary.md` (columns and values), `data-pipeline.md` (how each step works), `data-decisions.md` (per-tool decisions), `conventions.md` (rules), `practical_notes.md`, `adding-a-tool.md`, `website.md`, `testing-the-site.md` and `deployment.md`. Update them when the behaviour they describe changes. To read them in a browser: `markserv .` from the project root (setup in `scripts/markserv/README.md`).
 
 ## Data flow
 
 1. `scripts/data_pipeline/chat_analysis/*_tools.py` read `data/transcripts/` (gitignored) and write the per-group lists `data/clayclub_tools.csv` and `data/revopschat_tools.csv`. The tool names are curated by hand inside the scripts.
 2. These were merged and de-duplicated into `data/combined_tools.csv`, the clean baseline with no web results.
-3. `output/combined_tools_enriched.csv` is the **working file**: same rows and UUIDs, plus the enrichment columns. The URL search (WebSearch/Tavily) and the duplicate merge were one-off session steps, not scripts. Their rules are in `NextSteps.md`.
+3. `output/combined_tools_enriched.csv` is the **working file**: same rows and UUIDs, plus the enrichment columns. The URL search (WebSearch/Tavily) and the duplicate merge were one-off session steps, not scripts. How they were done is in `documentation/data-pipeline.md`, their rules in `documentation/conventions.md`.
 4. `scripts/data_pipeline/fetch_pages.py` saves pages to `data/websites-markdown/` as `<UUID>.md` (homepage), `<UUID>_product.md` and `<UUID>_pricing.md`, each with a front-matter header. The `tavily_extract` call is an MCP tool, so a session makes the call and the script plans the batches and ingests the results. Run state is kept in `scripts/data_pipeline/fetch_state/`.
 5. `scripts/data_pipeline/pricing_flags.py` reads only the saved `_pricing.md` files.
 6. `scripts/data_pipeline/categories.py` merges `data/tool_categories.csv` into the working CSV.

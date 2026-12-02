@@ -15,7 +15,7 @@ The `/add-tool` skill (`.claude/skills/add-tool/SKILL.md`) follows the steps bel
 
 1. It searches for each tool and confirms the website.
 2. It picks the category and tags, then fetches and saves the pages.
-3. It runs the checks, updates `NextSteps.md` and shows you a summary.
+3. It runs the checks, updates the docs (`data-decisions.md`, `NextSteps.md`, the counts) and shows you a summary.
 
 If a tool is doubtful, for example two possible vendors, it asks you first. It doesn't commit.
 
@@ -33,7 +33,7 @@ the file work.
 | 5. Fetch | Claude | `tavily_extract` on those URLs. |
 | 6. `add_tool.py ingest` | script | Saves the pages to `data/websites-markdown/`. If a tool had no known pricing page, it looks for a pricing link on the saved homepage (otherwise it tries `<domain>/pricing`) and asks for one more fetch. |
 | 7. `add_tool.py finish` | script | Runs merge, the freemium/trial detection, the categories and the site build, then the safety checks. |
-| 8. Docs | Claude | Updates `NextSteps.md` and `CLAUDE.md`. |
+| 8. Docs | Claude | Adds the tool to `documentation/data-decisions.md`, updates the counts in `NextSteps.md`, `README.md`, `data-dictionary.md` and `CLAUDE.md`. |
 
 ### Commands
 

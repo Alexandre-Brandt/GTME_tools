@@ -1,6 +1,6 @@
 # Data dictionary
 
-What each column and value means. The counts are from 2026-12-02 (300 tools). How the values were found, and the decisions behind them, are in [NextSteps.md](../NextSteps.md).
+What each column and value means. The counts are from 2026-12-02 (300 tools). How the values were found is in [data-pipeline.md](data-pipeline.md), and the decisions about individual tools in [data-decisions.md](data-decisions.md).
 
 ## Files
 
@@ -87,9 +87,9 @@ Used by `Has freemium` and `Has trial`. They come only from the saved pricing pa
 
 Filter on `Unknown` to find tools to check by hand. "Free for 14 days" counts as a trial, not a free plan.
 
-### ⚑ `For manual review`
+### `For manual review`
 
-21 tools are flagged. The reasons start with what needs checking:
+Shown as ⚑ next to the tool name on the website. 21 tools are flagged. The reasons start with what needs checking:
 
 | Starts with | Meaning | Tools |
 |---|---|---|

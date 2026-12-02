@@ -12,6 +12,13 @@ push to main ──▶ Cloudflare Workers Builds
 browser ──▶ Cloudflare Access (login) ──▶ the page and data.json
 ```
 
+- **Only changes to the site trigger a deploy.** Cloudflare's **Build watch paths** (Worker → Settings → Build) are set to include only:
+  - `site/*` (the page)
+  - `scripts/website/*` (the build script)
+  - `output/combined_tools_enriched.csv` (the only data the build reads)
+  - `wrangler.jsonc` (the hosting configuration)
+
+  A push that only changes other files (`NextSteps.md`, `documentation/`, `todo.md`, the data pipeline scripts…) is skipped and shows as skipped under **Deployments**. If the site starts reading another file, add it to the include paths. Set up on 2026-12-02.
 - **Only `main` is deployed.** Pushing another branch does nothing online, because per-branch preview URLs are switched off in `wrangler.jsonc` (`"preview_urls": false`).
 - `site/data.json` is never committed. Cloudflare builds it from `output/combined_tools_enriched.csv` on every deploy, so a data change goes online by committing the CSV and pushing to `main`.
 - There is no server code. `wrangler.jsonc` (at the project root) only tells Cloudflare to serve the `site/` folder.
